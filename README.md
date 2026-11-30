@@ -5,6 +5,9 @@
 
 구성은 [Plus X](https://www.plus-ex.com/experience)의 뼈대(검은 바탕, 전면 슬라이드, 큰 윤곽선 글자 필터, 세로형 썸네일 3열)와 [NOWCOS](https://www.nowcos.com/ko)의 큰 글자 구역을 따르고, 문구·사진·로고는 모두 자체 제작입니다.
 
+- 사이트: https://movk0808.github.io/movk-studio/
+- 저장소: https://github.com/movk0808/movk-studio (main에 올리면 1분 안에 자동 배포)
+
 ## 바로 시작하기
 
 ```bash
@@ -88,5 +91,5 @@ npm run media
 ## 아직 정해지지 않은 것
 
 - 문의 양식은 서버로 전송되지 않습니다. 입력 내용을 정리해 복사하게 하고, 이메일로 받습니다.
-- 배포 주소(도메인)가 정해지면 `src/templates/layout.html`의 `og:image`를 전체 주소로 바꿉니다.
+- 개인 도메인은 아직 연결하지 않았습니다. 연결할 때는 저장소 Settings → Secrets and variables → Actions → Variables에 `CUSTOM_DOMAIN`(예: `movkstudio.com`)을 넣고, Settings → Pages에서 같은 도메인을 입력합니다.
 - 메인 첫 화면은 사진에 느린 확대만 넣었습니다. 실제 영상으로 바꾸려면 `src/data/site.js`의 `hero`와 `2-home.js`를 고칩니다.
