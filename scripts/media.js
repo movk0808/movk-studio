@@ -1,13 +1,15 @@
 // 원본 사진·영상을 사이트용으로 변환한다: 같은 톤으로 보정 → 크기 맞춤 → src/assets/ 에 저장.
 // 사이트를 고칠 때마다 돌릴 필요는 없고, 작업 사례의 사진·영상을 바꿀 때만 실행한다.
 //   필요: ffmpeg(PATH), sharp(환경변수 SHARP_DIR = sharp가 설치된 폴더)
-//   실행: node scripts/media.js
+//   실행: node scripts/media.js            (GEN_DIR = Magnific에서 받은 원본 폴더가 있으면 스튜디오 비주얼도 다시 만든다)
+// 톤 보정 값은 scripts/grade.js 한 곳에 있다 (KLOZET 캠페인 룩: 차가운 청회색, 포인트 색 하나).
 // ffmpeg가 한글 경로에서 실패하는 경우가 있어, 영상은 임시 폴더(영문 경로)에서 처리한 뒤 복사한다.
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const sharp = require(path.join(process.env.SHARP_DIR || '.', 'node_modules', 'sharp'));
+const G = require('./grade');
 
 const DESK = path.join(os.homedir(), 'OneDrive', 'Desktop');
 const AGENT = path.join(__dirname, '..', '..');
@@ -19,62 +21,93 @@ const KLOZET_VID = path.join(DESK, 'KLOZET_랜딩페이지_제출_20261127', 'HT
 const NOTE = path.join(DESK, '카드대금앱');
 const MOVING = path.join(AGENT, 'moving-site', 'src', 'assets');
 const DETAIL = path.join(AGENT, 'site', 'assets', 'detail');
-const GEN = process.env.GEN_DIR || TMP; // Magnific에서 받은 원본 PNG 폴더
+const GEN = process.env.GEN_DIR || TMP; // Magnific에서 받은 원본(hero.mp4, hero.png, k-detail.png, bts.png, person.png) 폴더
 
-// 공통 톤: 채도를 조금 낮추고 대비를 살짝 올려, 출처가 다른 사진이 한 세트로 보이게 한다
-const grade = img => img.modulate({ saturation: 0.9, brightness: 0.98 }).linear(1.05, -6);
-const VF_GRADE = 'eq=saturation=0.9:contrast=1.05:brightness=-0.01';
-
-const ensure = f => fs.mkdirSync(path.dirname(f), { recursive: true });
+const ensure = f => (fs.mkdirSync(path.dirname(f), { recursive: true }), f);
+const ff = args => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...args], { stdio: 'inherit', cwd: TMP });
 const log = [];
+let n = 0;
 
-async function still(src, dst, w, h, position = 'centre') {
-  const out = path.join(OUT, dst); ensure(out);
+// 캠페인 룩의 배경지: 가운데가 밝고 가장자리가 어두운 청회색. 배경이 투명한 그림을 올릴 때 쓴다.
+const backdrop = (w, h) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><defs><radialGradient id="g" cx="50%" cy="46%" r="75%"><stop offset="0" stop-color="#B7C8CE"/><stop offset=".55" stop-color="#7F949C"/><stop offset="1" stop-color="#3F5159"/></radialGradient></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>`);
+
+// 사진 한 장: 크기 맞춤 → 공통 톤 → WebP. opt.raw 는 이미 룩에 맞는 스튜디오 컷(보정 없이 크기만), opt.on 은 투명 그림을 배경지 위에 올림
+async function still(src, dst, w, h, opt = {}) {
+  const out = ensure(path.join(OUT, dst));
   let img = sharp(src);
-  img = h ? img.resize(w, h, { fit: 'cover', position }) : img.resize({ width: w, withoutEnlargement: true });
-  const info = await grade(img).webp({ quality: 80 }).toFile(out);
+  if (opt.on) {
+    const art = await sharp(src).resize({ width: Math.round(w * opt.on), height: Math.round(h * opt.on), fit: 'inside' }).toBuffer();
+    img = sharp(backdrop(w, h)).composite([{ input: art }]);
+  } else img = h ? img.resize(w, h, { fit: 'cover', position: opt.position || 'centre' }) : img.resize({ width: w, withoutEnlargement: true });
+  if (!opt.raw) {
+    const { data, info } = await img.flatten({ background: '#ffffff' }).raw().toBuffer({ resolveWithObject: true });
+    G.apply(data, info.channels, G.measure(data, info.channels));
+    img = sharp(data, { raw: info });
+  }
+  const info = await img.webp({ quality: opt.q || 80 }).toFile(out);
   log.push(`${dst}  ${info.width}x${info.height}  ${Math.round(info.size / 1024)}KB`);
 }
 
-function video(src, dst, vf, seconds) {
-  const out = path.join(OUT, dst); ensure(out);
-  const a = path.join(TMP, 'in' + path.extname(src)), b = path.join(TMP, 'out.mp4');
-  fs.copyFileSync(src, a);
-  const args = ['-y', '-loglevel', 'error', '-i', a];
-  if (seconds) args.push('-t', String(seconds));
-  args.push('-vf', `${vf},${VF_GRADE}`, '-an', '-c:v', 'libx264', '-crf', '24', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', b);
-  execFileSync('ffmpeg', args, { stdio: 'inherit' });
-  fs.copyFileSync(b, out);
+// 움직이는 WebP: 모든 장면을 같은 값으로 보정해 다시 저장
+async function animated(src, dst) {
+  const out = ensure(path.join(OUT, dst));
+  const meta = await sharp(src, { animated: true }).metadata();
+  const { data, info } = await sharp(src, { animated: true }).raw().toBuffer({ resolveWithObject: true });
+  const first = data.subarray(0, info.width * meta.pageHeight * info.channels);
+  G.apply(data, info.channels, G.measure(first, info.channels));
+  const res = await sharp(data, { raw: { width: info.width, height: info.height, channels: info.channels, pageHeight: meta.pageHeight } })
+    .webp({ quality: 72, effort: 4, delay: meta.delay, loop: meta.loop || 0 }).toFile(out);
+  log.push(`${dst}  ${meta.pages}장면  ${Math.round(res.size / 1024)}KB`);
+}
+
+// 영상: 가운데 장면에서 색 기운을 재고, 같은 보정을 LUT 파일로 만들어 ffmpeg에 넘긴다
+async function video(src, dst, vf, opt = {}) {
+  const out = ensure(path.join(OUT, dst));
+  const id = ++n, a = `in${id}${path.extname(src)}`, b = `out${id}.mp4`;
+  fs.copyFileSync(src, path.join(TMP, a));
+  let filter = vf;
+  if (!opt.raw) {
+    ff(['-ss', '1', '-i', a, '-frames:v', '1', '-vf', 'scale=480:-2', `probe${id}.png`]);
+    const { data, info } = await sharp(path.join(TMP, `probe${id}.png`)).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    fs.writeFileSync(path.join(TMP, `g${id}.cube`), G.cube(G.measure(data, info.channels)));
+    filter += `,lut3d=g${id}.cube`;
+  }
+  const args = ['-i', a];
+  if (opt.complex) args.push('-filter_complex', filter); else args.push('-vf', filter);
+  ff([...args, '-an', '-c:v', 'libx264', '-crf', String(opt.crf || 24), '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', b]);
+  fs.copyFileSync(path.join(TMP, b), out);
   // 첫 화면용 정지 이미지(poster)
-  const p = path.join(TMP, `poster-${log.length}.jpg`); // sharp가 파일을 잡고 있어 이름을 매번 바꾼다
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', b, '-frames:v', '1', '-q:v', '3', p], { stdio: 'inherit' });
-  return sharp(p).webp({ quality: 78 }).toFile(out.replace(/\.mp4$/, '.webp')).then(() => log.push(`${dst}  ${Math.round(fs.statSync(out).size / 1024)}KB`));
+  ff(['-i', b, '-frames:v', '1', '-q:v', '2', `poster${id}.jpg`]);
+  await sharp(path.join(TMP, `poster${id}.jpg`)).webp({ quality: 80 }).toFile(out.replace(/\.mp4$/, '.webp'));
+  log.push(`${dst}  ${Math.round(fs.statSync(out).size / 1024)}KB`);
 }
 
 const TILE = [800, 1280]; // 작업 목록의 세로형 타일 (5:8)
 const cropTile = 'crop=ih*5/8:ih,scale=640:1024';
 
 (async () => {
-  const k = n => path.join(KLOZET, n);
+  const k = name => path.join(KLOZET, name);
+  const gen = name => path.join(GEN, name);
+  const has = name => fs.existsSync(gen(name));
 
-  // 스튜디오 비주얼 (Magnific 생성)
-  for (const [f, dst, w, h] of [
-    ['hero.png', 'studio/hero.webp', 2400], ['hero-softbox.png', 'studio/hero-softbox.webp', 2400],
-    ['k-detail.png', 'studio/k-detail.webp', 1400], ['bts.png', 'studio/bts.webp', 2400],
-  ]) if (fs.existsSync(path.join(GEN, f))) await sharp(path.join(GEN, f)).resize({ width: w }).webp({ quality: 82 }).toFile((ensure(path.join(OUT, dst)), path.join(OUT, dst))).then(i => log.push(`${dst}  ${i.width}x${i.height}  ${Math.round(i.size / 1024)}KB`));
-  // 링크를 공유할 때 보이는 미리보기 이미지
-  if (fs.existsSync(path.join(GEN, 'hero.png'))) await sharp(path.join(GEN, 'hero.png')).resize(1200, 630, { fit: 'cover', position: 'right' }).jpeg({ quality: 84 }).toFile(path.join(OUT, 'studio', 'og.jpg')).then(() => log.push('studio/og.jpg  1200x630'));
-  if (fs.existsSync(path.join(GEN, 'k-detail.png'))) await still(path.join(GEN, 'k-detail.png'), 'work/movk-identity/tile.webp', ...TILE);
+  // 스튜디오 비주얼 (Magnific 생성, 이미 캠페인 룩이라 보정하지 않는다)
+  if (has('hero.mp4')) await video(gen('hero.mp4'), 'studio/hero.mp4', 'scale=1920:1068', { raw: true, crf: 23 });  // 메인 첫 화면 영상 + 첫 장면(hero.webp)
+  if (has('hero.png')) await sharp(gen('hero.png')).resize(1200, 630, { fit: 'cover', position: 'right' }).jpeg({ quality: 84 }).toFile(ensure(path.join(OUT, 'studio', 'og.jpg'))).then(() => log.push('studio/og.jpg  1200x630')); // 링크 공유 미리보기
+  if (has('hero.png')) await still(gen('hero.png'), 'studio/hero-still.webp', 2400, 0, { raw: true, q: 82 });
+  if (has('bts.png')) await still(gen('bts.png'), 'studio/bts.webp', 2400, 0, { raw: true, q: 82 });
+  if (has('k-detail.png')) await still(gen('k-detail.png'), 'studio/k-detail.webp', 1400, 0, { raw: true, q: 82 });
+  if (has('k-detail.png')) await still(gen('k-detail.png'), 'work/movk-identity/tile.webp', ...TILE, { raw: true });
+  if (has('person.png')) await still(gen('person.png'), 'work/klozet-campaign/wide.webp', 2400, 0, { raw: true, q: 82 });
 
-  // KLOZET
+  // KLOZET (스튜디오 컷이 기준 톤)
   await still(k('1_제품컷/20261126-KLOZET-랜딩-N16-닫힘정면-3x4.jpg'), 'work/klozet-landing/tile.webp', ...TILE);
   await still(k('1_제품컷/20261126-KLOZET-랜딩-M1-히어로여백-16x9.jpg'), 'work/klozet-landing/wide.webp', 2400);
   await still(k('1_제품컷/20261126-KLOZET-랜딩-02-히어로상승-16x9.jpg'), 'work/klozet-landing/g1.webp', 1600);
-  await still(k('1_제품컷/20261126-KLOZET-랜딩-09-이너모듈-4x3.jpg'), 'work/klozet-landing/g2.webp', 1600);
+  await still(k('1_제품컷/20261126-KLOZET-랜딩-N02-모듈정면-4x3.jpg'), 'work/klozet-landing/g2.webp', 1600);
   await still(k('1_제품컷/20261126-KLOZET-랜딩-08-쌍바퀴-1x1.jpg'), 'work/klozet-landing/g3.webp', 1200);
-  await still(k('1_제품컷/20261126-KLOZET-랜딩-13-공항워킹-16x9.jpg'), 'work/klozet-campaign/wide.webp', 2400);
-  await still(k('6_장면_P3_패션여행객_V2/20261125-KLOZET-P3V2-S12-A-16x9.jpg'), 'work/klozet-campaign/tile.webp', ...TILE);
-  await still(k('6_장면_P3_패션여행객_V2/20261125-KLOZET-P3V2-S24-A-16x9.jpg'), 'work/klozet-campaign/g1.webp', 1600);
+  await still(k('5_캠페인룩/20261125-KLOZET-캠페인룩-P3-3x4.jpg'), 'work/klozet-campaign/tile.webp', ...TILE);
+  await still(k('1_제품컷/20261126-KLOZET-랜딩-13-공항워킹-16x9.jpg'), 'work/klozet-campaign/g0.webp', 2400);
+  await still(k('1_제품컷/20261126-KLOZET-랜딩-14-도심정면-16x9.jpg'), 'work/klozet-campaign/g1.webp', 1600);
   await still(k('6_장면_P4_크리에이터/20261125-KLOZET-P4-S27-A-16x9.jpg'), 'work/klozet-campaign/g2.webp', 1600);
   await still(k('1_제품컷/20261126-KLOZET-랜딩-N07-시니어터미널-16x9.jpg'), 'work/klozet-campaign/g3.webp', 1600);
   await video(path.join(KLOZET_VID, 'gif-closed.mp4'), 'work/klozet-film/tile.mp4', cropTile);
@@ -82,11 +115,11 @@ const cropTile = 'crop=ih*5/8:ih,scale=640:1024';
   await video(path.join(KLOZET_VID, 'exploded.mp4'), 'work/klozet-film/g2.mp4', 'scale=854:480');
   await video(path.join(KLOZET_VID, 'g-lift.mp4'), 'work/klozet-film/g3.mp4', 'scale=854:480');
 
-  // 거래노트
-  await video(path.join(NOTE, 'brand', 'images', 'app-demo.mp4'), 'work/georaenote-app/tile.mp4', 'scale=360:740,pad=464:742:52:1:color=0x101A2B,scale=640:1024');
+  // 거래노트 (배경이 투명한 3D 그림은 캠페인 룩 배경지 위에 올린다)
+  await video(path.join(NOTE, 'brand', 'images', 'app-demo.mp4'), 'work/georaenote-app/tile.mp4', 'scale=360:740,pad=464:742:52:1:color=0x2C3A40,scale=640:1024');
   await still(path.join(NOTE, 'brand', 'images', 'banner-shop.webp'), 'work/georaenote-app/g1.webp', 1600);
-  await still(path.join(NOTE, 'brand', 'images', 'hero-3d.webp'), 'work/georaenote-web/tile.webp', ...TILE);
-  await still(path.join(NOTE, 'brand', 'images', 'hero-3d.webp'), 'work/georaenote-web/wide.webp', 2000);
+  await still(path.join(NOTE, 'brand', 'images', 'hero-3d.webp'), 'work/georaenote-web/tile.webp', ...TILE, { on: 0.92 });
+  await still(path.join(NOTE, 'brand', 'images', 'hero-3d.webp'), 'work/georaenote-web/wide.webp', 2000, 1125, { on: 0.6 });
   await still(path.join(NOTE, 'web', 'public', 'img', 'og-image.png'), 'work/georaenote-web/g1.webp', 1600);
 
   // JONE LOGICS
@@ -95,16 +128,13 @@ const cropTile = 'crop=ih*5/8:ih,scale=640:1024';
   await still(path.join(MOVING, 'images', 'feature-office.jpg'), 'work/jone-logics/g1.webp', 1600);
   await still(path.join(MOVING, 'images', 'disposal-loading.jpg'), 'work/jone-logics/g2.webp', 1600);
 
-  // PARTEE · OXYBAG 상세페이지 (세로로 긴 이미지의 윗부분을 타일로)
-  await still(path.join(DETAIL, 'beanie-01.webp'), 'work/partee-detail/tile.webp', ...TILE, 'top');
+  // PARTEE · OXYBAG 상세페이지 (세로로 긴 이미지의 윗부분을 타일로) 와 움직이는 컷
+  await still(path.join(DETAIL, 'beanie-01.webp'), 'work/partee-detail/tile.webp', ...TILE, { position: 'top' });
   await still(path.join(DETAIL, 'beanie-02.webp'), 'work/partee-detail/g1.webp', 860);
-  await still(path.join(DETAIL, 'pump-01.webp'), 'work/oxybag-detail/tile.webp', ...TILE, 'top');
+  await still(path.join(DETAIL, 'pump-01.webp'), 'work/oxybag-detail/tile.webp', ...TILE, { position: 'top' });
   await still(path.join(DETAIL, 'pump-02.webp'), 'work/oxybag-detail/g1.webp', 860);
-  for (const n of ['pump-gif-01', 'pump-gif-03', 'pump-gif-05', 'beanie-04']) {
-    const dst = path.join(OUT, 'work', n.startsWith('pump') ? 'oxybag-gifs' : 'partee-detail', n + '.webp');
-    ensure(dst); fs.copyFileSync(path.join(DETAIL, n + '.webp'), dst); // 움직이는 WebP는 그대로 복사
-    log.push(path.relative(OUT, dst));
-  }
+  for (const name of ['pump-gif-01', 'pump-gif-03', 'pump-gif-05', 'beanie-04'])
+    await animated(path.join(DETAIL, name + '.webp'), `work/${name.startsWith('pump') ? 'oxybag-gifs' : 'partee-detail'}/${name}.webp`);
 
   console.log(log.join('\n'));
 })().catch(e => { console.error(e); process.exit(1); });

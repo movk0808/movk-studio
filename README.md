@@ -35,7 +35,7 @@ Node 18 이상이 필요합니다. `npm install`은 필요 없습니다.
 | `src/styles/` | 스타일. `1-base.css`(색·글꼴·상단·메뉴·하단), `2-home.css`(메인), `3-pages.css`(작업·소개·문의), `4-motion.css`(로딩 화면·전환 막) |
 | `src/scripts/` | 동작. `1-app.js`(언어·메뉴), `2-home.js`(슬라이드), `3-work.js`(필터·상세), `4-pages.js`(소개·문의), `9-motion.js`(모든 움직임) |
 | `src/assets/` | 로고(`brand/`), 스튜디오 비주얼(`studio/`), 작업 사진·영상(`work/<slug>/`), 모션 라이브러리(`vendor/`) |
-| `scripts/` | `build.js`(사이트 만들기), `dev.js`(미리보기), `media.js`(사진·영상 변환) |
+| `scripts/` | `build.js`(사이트 만들기), `dev.js`(미리보기), `media.js`(사진·영상 변환), `grade.js`(공통 톤 계산) |
 | `dist/` | 만들어진 결과물. **직접 고치지 않습니다** (다시 만들면 덮어씁니다) |
 
 ## 자주 하는 수정
@@ -45,14 +45,18 @@ Node 18 이상이 필요합니다. `npm install`은 필요 없습니다.
 | 문구 바꾸기 | `src/data/i18n/ko.js` (영어 `en.js`, 일본어 `ja.js`). 같은 키를 세 파일에서 함께 고칩니다 |
 | 이메일 바꾸기 | `src/data/site.js` 의 `email` |
 | 작업 사례 추가 | `src/data/works.js` 에 항목 하나 추가, 사진은 `src/assets/work/<slug>/` 에 넣기 |
-| 메인 슬라이드 바꾸기 | `src/data/site.js` 의 `hero` (작업 slug + 가로 이미지) |
+| 메인 슬라이드 바꾸기 | `src/data/site.js` 의 `hero` (작업 slug + 가로 이미지. `video`를 적으면 그 장면은 영상으로 재생되고 `seconds`만큼 머뭅니다) |
 | 메인 '주요 작업' 3개 바꾸기 | `src/data/site.js` 의 `featured` |
 | 색 바꾸기 | `src/styles/1-base.css` 맨 위 `:root` 의 값 |
-| 메뉴 항목 바꾸기 | `src/templates/partials/header.html` 과 `footer.html` |
+| 글자 크기 바꾸기 | `src/styles/1-base.css` 맨 위 `:root` 의 `--t-1` ~ `--t-10` (모든 글자가 이 열 단계 중 하나를 씁니다) |
+| 메뉴 항목 바꾸기 | `src/templates/partials/header.html`(상단 바로 가기 + 전체 화면 메뉴) 과 `footer.html` |
+| 사진·영상의 톤 바꾸기 | `scripts/grade.js` 맨 위의 값. 고친 뒤 `npm run media` |
 
 ## 작업 사례 사진·영상 만들기
 
-원본 사진·영상을 같은 톤으로 보정하고 사이트 규격(썸네일 세로 5:8, 가로 최대 2400px)으로 바꾸는 스크립트입니다. 사례의 자료를 바꿀 때만 실행합니다.
+원본 사진·영상을 **하나의 톤**으로 보정하고 사이트 규격(썸네일 세로 5:8, 가로 최대 2400px)으로 바꾸는 스크립트입니다. 사례의 자료를 바꿀 때만 실행합니다.
+
+기준 톤은 KLOZET 캠페인 룩입니다: 차가운 청회색 배경, 채도를 낮춘 색, 어두운 부분의 옅은 청록 기운, 선명한 색은 주홍·주황 하나. 계산은 `scripts/grade.js`에 있고 사진·움직이는 WebP·영상에 똑같이 적용됩니다(회색 부분을 청회색 기준으로 맞춤 → 포인트 색과 피부색 외 채도 낮춤 → 대비). 새로 만드는 이미지·영상·인물도 이 룩의 프롬프트(`영상에이전트/01_기획/KLOZET/20261125-KLOZET-캠페인룩-프롬프트.md`)로 생성합니다.
 
 ```bash
 npm run media
@@ -60,7 +64,7 @@ npm run media
 
 - ffmpeg가 설치되어 있어야 하고, 환경변수 `SHARP_DIR`에 [sharp](https://sharp.pixelplumbing.com/)가 설치된 폴더를 지정합니다.
 - 원본 위치와 변환 규칙은 `scripts/media.js` 안에 한 줄씩 적혀 있습니다.
-- 스튜디오 키 비주얼(붉은 도형 조형물 4장)은 Magnific에서 생성했습니다. 원본은 상위 폴더의 `outputs/images/20261130-movk-studio-*.png`, 프롬프트 기록은 `outputs/log.md`.
+- 스튜디오 키 비주얼(붉은 도형 조형물, 촬영장 전경, 인물 컷)과 메인 영상(Kling 2.5, 5초)은 Magnific에서 생성했습니다. 원본은 상위 폴더의 `outputs/images/20261130-*-campaignlook*.png`, `outputs/videos/20261130-movk-studio-hero-campaignlook.mp4`, 프롬프트 기록은 `outputs/log.md`. 원본 폴더를 환경변수 `GEN_DIR`로 넘기면(파일 이름 `hero.mp4`, `hero.png`, `k-detail.png`, `bts.png`, `person.png`) 스튜디오 비주얼도 다시 만듭니다.
 
 ## 움직임 (모션)
 
@@ -70,7 +74,7 @@ npm run media
 |---|---|
 | ① 로딩 화면 | 방문 후 첫 페이지에서 한 번. 네 도형이 차례로 찍히고 숫자가 100까지 올라간 뒤 화면이 위로 걷힙니다 |
 | ② 페이지 전환 | 메뉴·링크를 누르면 주홍 막과 검은 막이 차례로 덮고, 다음 페이지에서 걷힙니다 |
-| ③ 메인 슬라이드 | 새 장면이 아래에서 열리며 덮습니다. 번호 옆 세로선이 남은 시간을 보여 줍니다 |
+| ③ 메인 슬라이드 | 첫 장면은 영상(5초)이고, 새 장면이 아래에서 열리며 덮습니다. 번호 옆 세로선이 남은 시간을 보여 줍니다 |
 | ④ 스크롤 등장 | 제목은 줄 단위로 올라오고, 본문은 떠오르고, 사진은 아래에서 위로 열립니다 |
 | ⑤ 작업 썸네일 | 작업마다 정한 색 블록(`works.js`의 `tone`)이 먼저 뜨고, 블록이 빠지며 사진이 드러납니다 |
 | ⑥ 메뉴 · 상세 화면 | 위·아래에서 펼쳐지고 내용이 차례로 나타납니다 |
@@ -82,7 +86,8 @@ npm run media
 
 ## 디자인 기준
 
-- 색: 따뜻한 흑연색 바탕 `#121110` + MOVK 주홍 `#C43219` 한 가지 (어두운 바탕 위에서는 `#E4492F`)
+- 색: 따뜻한 흑연색 바탕 `#121110` + MOVK 주홍 `#C43219` 한 가지 (어두운 바탕 위에서는 `#E4492F`). 사진·영상은 모두 차가운 청회색 캠페인 룩
+- 글자 크기는 열 단계(`--t-1` ~ `--t-10`)만 씁니다. 누르는 곳(상단 메뉴·언어·버튼)은 높이 44~48px 이상
 - 글꼴: Archivo(라틴) + Noto Sans KR / JP. 굵기는 300 · 400 · 500 · 600만 사용
 - MOVK 심볼의 네 도형(■ ● ▼ K)을 번호·불릿 대신 씁니다 (`layout.html`의 `#mk-1` ~ `#mk-4`)
 - 그라데이션 장식·이모지·느낌표 문구를 쓰지 않습니다 (unslop 기준)
@@ -92,4 +97,3 @@ npm run media
 
 - 문의 양식은 서버로 전송되지 않습니다. 입력 내용을 정리해 복사하게 하고, 이메일로 받습니다.
 - 개인 도메인은 아직 연결하지 않았습니다. 연결할 때는 저장소 Settings → Secrets and variables → Actions → Variables에 `CUSTOM_DOMAIN`(예: `movkstudio.com`)을 넣고, Settings → Pages에서 같은 도메인을 입력합니다.
-- 메인 첫 화면은 사진에 느린 확대만 넣었습니다. 실제 영상으로 바꾸려면 `src/data/site.js`의 `hero`와 `2-home.js`를 고칩니다.

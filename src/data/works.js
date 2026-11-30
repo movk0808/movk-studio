@@ -82,6 +82,7 @@ MOVK.works = [
     tile: { type: 'image', src: W + 'klozet-campaign/tile.webp' },
     gallery: [
       { type: 'image', src: W + 'klozet-campaign/wide.webp' },
+      { type: 'image', src: W + 'klozet-campaign/g0.webp' },
       { type: 'image', src: W + 'klozet-campaign/g1.webp' },
       { type: 'image', src: W + 'klozet-campaign/g2.webp' },
       { type: 'image', src: W + 'klozet-campaign/g3.webp' },
@@ -136,7 +137,7 @@ MOVK.works = [
     slug: 'movk-identity', tone: '#C43219', cat: 'visual', year: 2026,
     tile: { type: 'image', src: W + 'movk-identity/tile.webp' },
     gallery: [
-      { type: 'image', src: 'assets/studio/hero.webp' },
+      { type: 'image', src: 'assets/studio/hero-still.webp' },
       { type: 'image', src: 'assets/studio/bts.webp' },
       { type: 'image', src: 'assets/studio/k-detail.webp' },
     ],

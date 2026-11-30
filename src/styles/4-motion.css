@@ -7,8 +7,8 @@
 html:not(.js) .loader, html.no-motion .loader, html.seen .loader { display: none; }
 .loader-mark { display: flex; align-items: center; gap: clamp(8px, 1vw, 18px); }
 .loader-mark svg { height: clamp(40px, 6vw, 104px); width: auto; fill: var(--accent-hi); transform: scale(0); }
-.loader-row { position: absolute; left: var(--gut); right: var(--gut); bottom: var(--gut); display: flex; justify-content: space-between; align-items: flex-end; font-size: 14px; font-weight: 500; color: var(--ink-2); }
-.loader-row b { font-size: clamp(56px, 9vw, 168px); font-weight: 300; line-height: .8; letter-spacing: -.04em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.loader-row { position: absolute; left: var(--gut); right: var(--gut); bottom: var(--gut); display: flex; justify-content: space-between; align-items: flex-end; font-size: var(--t-2); font-weight: 500; color: var(--ink-2); }
+.loader-row b { font-size: var(--t-10); font-weight: 300; line-height: .8; letter-spacing: -.04em; color: var(--ink); font-variant-numeric: tabular-nums; }
 
 /* 페이지 전환 막: 주홍 한 겹, 그 위에 바탕색 한 겹 */
 .wipe { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
@@ -34,7 +34,7 @@ html.no-motion .cursor { display: none; }
 html.js:not(.no-motion) { scroll-behavior: auto; }
 html.js:not(.no-motion) .hero-slide { opacity: 1; visibility: hidden; transition: none; }
 html.js:not(.no-motion) .hero-slide.on, html.js:not(.no-motion) .hero-slide.leaving { visibility: visible; }
-html.js:not(.no-motion) .hero-slide img { animation: none; }
+html.js:not(.no-motion) .hero-slide img.hero-media { animation: none; }
 html.js:not(.no-motion) .hero-num i { position: relative; overflow: hidden; }
 .hero-num i::after { content: ""; position: absolute; inset: 0; background: var(--ink); transform: scaleY(var(--p, 0)); transform-origin: top; }
 

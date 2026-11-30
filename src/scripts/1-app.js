@@ -34,7 +34,7 @@
     b.addEventListener('click', function () {
       M.lang = b.dataset.lang;
       try { localStorage.setItem('movk-lang', M.lang); } catch (e) {}
-      var u = new URL(location.href); u.searchParams.set('lang', M.lang); history.replaceState(null, '', u);
+      try { var u = new URL(location.href); u.searchParams.set('lang', M.lang); history.replaceState(null, '', u); } catch (e) {}   // 주소를 못 바꾸는 환경(미리보기 틀 안)에서도 언어는 바뀐다
       applyLang();
     });
   });
@@ -53,7 +53,7 @@
   var isOpen = function () { return btn.getAttribute('aria-expanded') === 'true'; };
   btn.addEventListener('click', function () { setMenu(!isOpen()); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && isOpen()) setMenu(false); });
-  menu.querySelectorAll('a').forEach(function (a) { if (a.getAttribute('href') === page + '.html') a.setAttribute('aria-current', 'page'); });
+  document.querySelectorAll('.menu a, .top-nav a').forEach(function (a) { if (a.getAttribute('href') === page + '.html') a.setAttribute('aria-current', 'page'); });
 
   // ── 사진·영상 태그. 영상은 소리 없이 반복하고, 화면에 보일 때만 재생한다
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {

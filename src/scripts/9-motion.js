@@ -96,9 +96,11 @@
   function intro() {
     gsap.from('.top > *', { y: -24, opacity: 0, duration: 0.9, ease: OUT, stagger: 0.08, clearProps: 'all' });
     if (page === 'home') {
-      var img = document.querySelector('.hero-slide.on img');
-      gsap.fromTo(img, { scale: 1.4 }, { scale: 1.06, duration: 2.4, ease: OUT });
-      gsap.to(img, { scale: 1.13, duration: 9, ease: 'none', delay: 2.4 });
+      var img = document.querySelector('.hero-slide.on .hero-media');
+      if (M.heroPlay) M.heroPlay();                                       // 첫 장면이 영상이면 막이 걷히는 순간 처음부터
+      var film = img.tagName === 'VIDEO';                                 // 영상은 카메라가 이미 움직이므로 천천히 미는 효과를 더하지 않는다
+      gsap.fromTo(img, { scale: 1.4 }, { scale: film ? 1 : 1.06, duration: 2.4, ease: OUT });
+      if (!film) gsap.to(img, { scale: 1.13, duration: 9, ease: 'none', delay: 2.4 });
       lines('.hero-title', true, 0.25);
       gsap.from('.hero-meta > *, .hero-nav > *', { y: 24, opacity: 0, duration: 0.9, ease: OUT, stagger: 0.08, delay: 0.9, clearProps: 'all' });
       progress();
@@ -115,9 +117,10 @@
   function loader(done) {
     var num = document.getElementById('loader-num'), shapes = $('.loader-mark svg', loaderEl), o = { v: 0 };
     var show = function () { num.textContent = ('00' + Math.round(o.v)).slice(-3); };
-    var first = document.querySelector('.hero-slide.on img, .ab-photo img, #work-grid img');
+    var first = document.querySelector('.hero-slide.on .hero-media, .ab-photo img, #work-grid img');
+    var isVideo = first && first.tagName === 'VIDEO', loaded = first && (isVideo ? first.readyState >= 2 : first.complete);
     var ready = Promise.race([
-      Promise.all([document.fonts ? document.fonts.ready : 0, first && !first.complete ? new Promise(function (r) { first.addEventListener('load', r); first.addEventListener('error', r); }) : 0]),
+      Promise.all([document.fonts ? document.fonts.ready : 0, first && !loaded ? new Promise(function (r) { first.addEventListener(isVideo ? 'loadeddata' : 'load', r); first.addEventListener('error', r); }) : 0]),
       new Promise(function (r) { setTimeout(r, 3500); }),
     ]);
     gsap.set(shapes, { scale: 0, rotation: -90, transformOrigin: '50% 50%' });
@@ -152,17 +155,18 @@
   window.addEventListener('pageshow', function (e) { if (e.persisted) gsap.set(wipes, { y: 0, yPercent: 101 }); });   // 뒤로 가기로 돌아왔을 때
 
   // ③ 메인 슬라이드: 새 장면이 아래(또는 위)에서 열리며 덮는다
-  function progress() { gsap.fromTo('.hero-num i', { '--p': 0 }, { '--p': 1, duration: M.site.heroSeconds, ease: 'none', overwrite: true }); }
+  function progress() { gsap.fromTo('.hero-num i', { '--p': 0 }, { '--p': 1, duration: M.heroSeconds ? M.heroSeconds() : M.site.heroSeconds, ease: 'none', overwrite: true }); }
   M.motion = {
     slide: function (from, to, dir) {
-      var a = from.querySelector('img'), b = to.querySelector('img');
+      var a = from.querySelector('.hero-media'), b = to.querySelector('.hero-media');
       $('.hero-slide.leaving').forEach(function (s) { if (s !== from) { s.classList.remove('leaving'); gsap.set(s, { clearProps: 'zIndex,clipPath' }); } });
       gsap.killTweensOf([from, to, a, b]);
       from.classList.remove('on'); from.classList.add('leaving'); to.classList.add('on');
       gsap.set(from, { zIndex: 1, clipPath: FULL });
       gsap.fromTo(to, { zIndex: 2, clipPath: dir > 0 ? FROM_BOTTOM : TO_TOP }, { clipPath: FULL, duration: 1.3, ease: INOUT });
-      gsap.fromTo(b, { scale: 1.35, yPercent: dir > 0 ? 10 : -10 }, { scale: 1.06, yPercent: 0, duration: 1.9, ease: OUT });
-      gsap.to(b, { scale: 1.13, duration: 9, ease: 'none', delay: 1.9 });
+      var film = b.tagName === 'VIDEO';
+      gsap.fromTo(b, { scale: 1.35, yPercent: dir > 0 ? 10 : -10 }, { scale: film ? 1 : 1.06, yPercent: 0, duration: 1.9, ease: OUT });
+      if (!film) gsap.to(b, { scale: 1.13, duration: 9, ease: 'none', delay: 1.9 });
       gsap.to(a, { yPercent: dir > 0 ? -10 : 10, duration: 1.3, ease: INOUT, onComplete: function () { from.classList.remove('leaving'); gsap.set(from, { clearProps: 'zIndex,clipPath' }); gsap.set(a, { clearProps: 'all' }); } });
     },
     // ⑥ 메뉴: 위에서 아래로 펼쳐지고, 항목이 차례로 올라온다
