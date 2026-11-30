@@ -1,0 +1,30 @@
+<!-- 작업: 왼쪽에 큰 글자 필터, 오른쪽에 세로형 썸네일 3열. 썸네일을 누르면 상세 화면이 열린다 -->
+<section class="works" id="works">
+  <div class="filters" role="tablist" aria-label="Filter">
+    <p class="works-count"><b id="works-count"></b> <span data-t="wk.count"></span></p>
+    <button type="button" role="tab" data-filter="all" aria-selected="true" data-t="wk.f.all"></button>
+    <button type="button" role="tab" data-filter="web" aria-selected="false" data-t="wk.f.web"></button>
+    <button type="button" role="tab" data-filter="app" aria-selected="false" data-t="wk.f.app"></button>
+    <button type="button" role="tab" data-filter="visual" aria-selected="false" data-t="wk.f.visual"></button>
+  </div>
+  <div class="work-grid" id="work-grid"></div>
+</section>
+
+<div class="detail" id="detail" hidden data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="detail-title">
+  <div class="detail-bar">
+    <button type="button" class="sq" id="detail-close"><span class="sr" data-t="wk.close"></span><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="detail-in">
+    <div class="detail-info">
+      <p class="kicker" id="detail-kind"></p>
+      <h2 class="display" id="detail-title"></h2>
+      <p class="body-l" id="detail-desc"></p>
+      <dl>
+        <dt data-t="wk.scope"></dt><dd><ul id="detail-scope"></ul></dd>
+        <dt data-t="wk.year"></dt><dd id="detail-year"></dd>
+      </dl>
+      <button type="button" class="link" id="detail-next"><span data-t="wk.next"></span><span id="detail-next-name"></span><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="detail-media" id="detail-media"></div>
+  </div>
+</div>

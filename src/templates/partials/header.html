@@ -1,0 +1,31 @@
+<!-- 상단 고정 바: 로고 · 가운데 흐르는 문구 · 언어 · 메뉴 버튼 -->
+<header class="top" id="top">
+  <a class="logo" href="index.html" aria-label="MOVK STUDIO">
+    <svg class="logo-mark" viewBox="0 0 452 100" aria-hidden="true"><use href="#mk-all"/></svg>
+    <span class="logo-word">Studio</span>
+  </a>
+  <div class="top-line" aria-hidden="true"><div class="top-line-track" id="marquee"></div></div>
+  <div class="top-right">
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en">EN</button>
+      <button type="button" data-lang="ko">KO</button>
+      <button type="button" data-lang="ja">JA</button>
+    </div>
+    <button class="menu-btn" type="button" id="menu-btn" aria-expanded="false" aria-controls="menu">
+      <span class="sr" data-t="nav.menu"></span><i></i><i></i>
+    </button>
+  </div>
+</header>
+
+<!-- 전체 화면 메뉴 -->
+<div class="menu" id="menu" hidden data-lenis-prevent>
+  <nav class="menu-links" aria-label="Main">
+    <a href="work.html"><svg class="mk"><use href="#mk-1"/></svg><span data-t="nav.work"></span></a>
+    <a href="about.html"><svg class="mk"><use href="#mk-2"/></svg><span data-t="nav.about"></span></a>
+    <a href="contact.html"><svg class="mk"><use href="#mk-3"/></svg><span data-t="nav.contact"></span></a>
+  </nav>
+  <div class="menu-foot">
+    <span data-t="foot.line"></span>
+    <a class="mail" data-email href="#"></a>
+  </div>
+</div>

@@ -1,0 +1,43 @@
+/* 4-motion.css — 움직임에 필요한 화면 요소: 로딩 화면, 페이지 전환 막, 마우스 원, 썸네일 색 가림막.
+   실제 움직임은 src/scripts/9-motion.js (GSAP)가 만든다. 스크립트가 없거나 '움직임 줄이기' 설정이면 전부 숨는다. */
+
+/* 로딩 화면 */
+.loader { position: fixed; inset: 0; z-index: 100; background: var(--bg); display: grid; place-items: center; animation: loader-failsafe 0s linear 9s forwards; }
+@keyframes loader-failsafe { to { visibility: hidden; } }   /* 스크립트가 멈춰도 9초 뒤에는 사라진다 */
+html:not(.js) .loader, html.no-motion .loader, html.seen .loader { display: none; }
+.loader-mark { display: flex; align-items: center; gap: clamp(8px, 1vw, 18px); }
+.loader-mark svg { height: clamp(40px, 6vw, 104px); width: auto; fill: var(--accent-hi); transform: scale(0); }
+.loader-row { position: absolute; left: var(--gut); right: var(--gut); bottom: var(--gut); display: flex; justify-content: space-between; align-items: flex-end; font-size: 14px; font-weight: 500; color: var(--ink-2); }
+.loader-row b { font-size: clamp(56px, 9vw, 168px); font-weight: 300; line-height: .8; letter-spacing: -.04em; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* 페이지 전환 막: 주홍 한 겹, 그 위에 바탕색 한 겹 */
+.wipe { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
+.wipe i { position: absolute; inset: 0; transform: translateY(101%); }
+.wipe i:first-child { background: var(--accent); }
+.wipe i:last-child { background: var(--bg); }
+html.js.seen:not(.no-motion) .wipe i:last-child { transform: none; animation: loader-failsafe 0s linear 4s forwards; }   /* 다음 페이지는 덮인 채로 시작해 걷힌다 (스크립트가 멈춰도 4초 뒤 사라짐) */
+html:not(.js) .wipe, html.no-motion .wipe { display: none; }
+
+/* 마우스를 따라다니는 원 (마우스가 있는 기기만) */
+.cursor { position: fixed; left: 0; top: 0; z-index: 60; width: 88px; height: 88px; margin: -44px 0 0 -44px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; pointer-events: none; transform: scale(0); }
+.cursor svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+@media (hover: none), (pointer: coarse) { .cursor { display: none; } }
+html.no-motion .cursor { display: none; }
+
+/* 썸네일 색 가림막: 작업마다 정한 색 블록이 먼저 뜨고, 아래로 미끄러지며 사진이 드러난다 */
+.veil { position: absolute; inset: 0; z-index: 2; background: var(--tone, var(--bg-2)); transform: translateY(101%); pointer-events: none; }
+
+/* 글자 줄 단위 가림 (SplitText의 mask) */
+.split-mask { overflow: hidden; }
+
+/* 움직임을 쓸 때는 CSS의 단순 전환을 끄고 GSAP에 맡긴다 */
+html.js:not(.no-motion) { scroll-behavior: auto; }
+html.js:not(.no-motion) .hero-slide { opacity: 1; visibility: hidden; transition: none; }
+html.js:not(.no-motion) .hero-slide.on, html.js:not(.no-motion) .hero-slide.leaving { visibility: visible; }
+html.js:not(.no-motion) .hero-slide img { animation: none; }
+html.js:not(.no-motion) .hero-num i { position: relative; overflow: hidden; }
+.hero-num i::after { content: ""; position: absolute; inset: 0; background: var(--ink); transform: scaleY(var(--p, 0)); transform-origin: top; }
+
+/* Lenis 부드러운 스크롤 */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-stopped { overflow: hidden; }

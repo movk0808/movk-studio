@@ -1,0 +1,35 @@
+<!-- 문의: 양식을 채우면 상담용 브리프가 만들어지고, 복사해서 이메일로 보낸다 (전송 서버는 아직 없음) -->
+<section class="contact pad">
+  <div class="ct-head">
+    <h1 class="display" data-t="ct.title"></h1>
+    <p class="body-l" data-t="ct.lead"></p>
+    <div class="mailbox">
+      <span data-t="ct.mail"></span>
+      <a class="mail" data-email href="#"></a>
+      <button type="button" class="chip" data-copy-mail data-t="ct.copy"></button>
+    </div>
+  </div>
+  <form class="form" id="brief-form" novalidate>
+    <div class="field"><label for="f-name" data-t="f.name"></label><input id="f-name" name="name" autocomplete="name"></div>
+    <div class="field"><label for="f-mail" data-t="f.contact"></label><input id="f-mail" name="email" type="email" autocomplete="email"></div>
+    <div class="field full"><label for="f-link" data-t="f.link"></label><input id="f-link" name="link" type="url" placeholder="https://"></div>
+    <div class="field"><label for="f-type" data-t="f.type"></label><select id="f-type" name="type" data-to="f.types"></select></div>
+    <div class="field"><label for="f-when" data-t="f.when"></label><select id="f-when" name="when" data-to="f.whens"></select></div>
+    <fieldset class="field full"><legend data-t="f.langs"></legend>
+      <div class="checks">
+        <label><input type="checkbox" id="f-en" name="lang" value="English">English</label>
+        <label><input type="checkbox" id="f-ko" name="lang" value="한국어">한국어</label>
+        <label><input type="checkbox" id="f-ja" name="lang" value="日本語">日本語</label>
+      </div>
+    </fieldset>
+    <div class="field full"><label for="f-msg" data-t="f.msg"></label><textarea id="f-msg" name="msg" rows="5" data-tp="f.msg.ph"></textarea></div>
+    <p class="err" id="f-err" role="alert"></p>
+    <button class="btn" type="submit"><span data-t="f.submit"></span><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <div class="brief" id="brief" hidden>
+      <h2 data-t="brief.title"></h2>
+      <p data-t="brief.note"></p>
+      <textarea id="brief-text" readonly rows="9" aria-label="Brief"></textarea>
+      <button type="button" class="chip" id="brief-copy" data-t="brief.copy"></button>
+    </div>
+  </form>
+</section>

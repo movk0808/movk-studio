@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-page="{{page}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{title}}</title>
+<meta name="description" content="MOVK STUDIO plans, designs and builds brand websites, product visuals and apps for product brands, in English, Korean and Japanese.">
+<meta name="theme-color" content="#121110">
+<link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MOVK STUDIO">
+<meta property="og:title" content="{{title}}">
+<meta property="og:url" content="{{site}}">
+<meta property="og:image" content="{{site}}assets/studio/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="{{site}}{{file}}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,300..600&family=Noto+Sans+JP:wght@300..600&family=Noto+Sans+KR:wght@300..600&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<!-- 화면이 그려지기 전에 상태를 정한다: js(스크립트 있음) · no-motion(움직임 줄이기 설정) · seen(이번 방문에서 로딩 화면을 이미 봄) -->
+<script>(function(d){d.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('no-motion');try{if(sessionStorage.getItem('movk-seen'))d.classList.add('seen')}catch(e){}})(document.documentElement)</script>
+</head>
+<body>
+<!-- 로딩 화면: 첫 방문 때 한 번. 네 도형이 차례로 찍히고 숫자가 100까지 올라간 뒤 위로 걷힌다 -->
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader-mark">
+    <svg viewBox="0 0 100 100"><use href="#mk-1"/></svg>
+    <svg viewBox="0 0 100 100"><use href="#mk-2"/></svg>
+    <svg viewBox="0 0 116 100"><use href="#mk-3"/></svg>
+    <svg viewBox="0 0 100 100"><use href="#mk-4"/></svg>
+  </div>
+  <div class="loader-row"><span>MOVK STUDIO</span><b id="loader-num">000</b></div>
+</div>
+<!-- 페이지를 넘길 때 화면을 덮었다 걷히는 막 -->
+<div class="wipe" id="wipe" aria-hidden="true"><i></i><i></i></div>
+<!-- 작업 썸네일 위에서 마우스를 따라다니는 원 -->
+<div class="cursor" id="cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></div>
+<!-- MOVK 도형 네 개. 사이트 곳곳에서 번호·불릿 대신 쓴다: <svg class="mk"><use href="#mk-1"/></svg> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mk-1" viewBox="0 0 100 100"><rect width="100" height="100"/></symbol>
+  <symbol id="mk-2" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"/></symbol>
+  <symbol id="mk-3" viewBox="0 0 116 100"><path d="M0 0h116L58 100z"/></symbol>
+  <symbol id="mk-4" viewBox="0 0 100 100"><path d="M0 0h93.5L0 93.5zM100 6.5v87L56.5 50zM50 56.5L93.5 100h-87z"/></symbol>
+  <symbol id="mk-all" viewBox="0 0 452 100"><rect width="100" height="100"/><circle cx="162" cy="50" r="50"/><path d="M224 0h116l-58 100zM352 0h93.5L352 93.5zM452 6.5v87L408.5 50zM402 56.5L445.5 100h-87z"/></symbol>
+</svg>
+
+{{> header}}
+
+<main id="main">
+{{body}}
+</main>
+
+{{> footer}}
+
+<!-- 모션 라이브러리 (src/assets/vendor 에 사본 보관): GSAP + ScrollTrigger + SplitText, Lenis(부드러운 스크롤) -->
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/vendor/ScrollTrigger.min.js"></script>
+<script src="assets/vendor/SplitText.min.js"></script>
+<script src="assets/vendor/lenis.min.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>
