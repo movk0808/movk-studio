@@ -1,4 +1,4 @@
-<!-- 메인: 화면을 꽉 채우는 슬라이드(작업 사례) → 소개 → 하는 일 → 톤 → 주요 작업 → 진행 방식 -->
+<!-- 메인: 화면을 꽉 채우는 슬라이드(작업 사례) → 소개 → 하는 일 → 사진 비교 → 주요 작업 → 진행 방식 -->
 <section class="hero" id="hero" aria-roledescription="carousel">
   <div class="hero-slides" id="hero-slides"></div>
   <div class="hero-copy">
@@ -30,12 +30,18 @@
   </div>
 </section>
 
+<!-- 받은 사진 → 다시 만든 컷: 가운데 선을 마우스·손가락으로 옮겨 비교한다. 목록은 src/data/site.js 의 compare -->
 <section class="look">
   <div class="look-copy pad">
     <h2 class="display" data-t="look.title"></h2>
     <p class="body-l" data-t="look.body"></p>
   </div>
-  <div class="look-strip" id="look-strip" aria-hidden="true"></div>
+  <div class="ba-grid" id="ba-grid"></div>
+  <ul class="look-points">
+    <li><svg class="mk"><use href="#mk-1"/></svg><h3 data-t="look.p1.t"></h3><p data-t="look.p1.d"></p></li>
+    <li><svg class="mk"><use href="#mk-2"/></svg><h3 data-t="look.p2.t"></h3><p data-t="look.p2.d"></p></li>
+    <li><svg class="mk"><use href="#mk-3"/></svg><h3 data-t="look.p3.t"></h3><p data-t="look.p3.d"></p></li>
+  </ul>
 </section>
 
 <section class="selected pad">

@@ -1,6 +1,7 @@
 // 9-motion.js — 사이트의 모든 움직임 (GSAP + ScrollTrigger + SplitText, Lenis).
 //   ① 로딩 화면  ② 페이지 전환 막  ③ 메인 슬라이드 넘김  ④ 스크롤하면 글자·사진이 등장
 //   ⑤ 작업 썸네일이 색 블록으로 먼저 뜬 뒤 사진이 드러남  ⑥ 메뉴·상세 화면 펼침  ⑦ 마우스를 따라다니는 원
+//   ⑧ 메인의 사진 비교: 가운데 선이 저절로 열리고 오간다 (직접 조작은 2-home.js)
 // '움직임 줄이기' 설정이거나 라이브러리를 못 불러오면 아무것도 하지 않고, 화면은 그대로 다 보인다.
 (function () {
   var M = window.MOVK, root = document.documentElement, page = root.dataset.page;
@@ -65,12 +66,30 @@
   }
 
   // ── 스크롤 등장 설정. 언어를 바꾸면 한 번 되돌리고(teardown) 다시 건다
-  var ctx = null;
+  var ctx = null, undo = [];
   function setup() {
     ctx = gsap.context(function () {
       lines('.statement .display, .look-copy .display, .sec-head .display-s, .process > .display-s, .foot-cta .display, .ab-lead, .ab-big, .ab-co .display, .sv h3');
-      rise('.statement .body-l, .look-copy .body-l, .services .kicker, .sv .mk, .sv p, .sv ul, .steps li, .card-name, .sec-head .link, .n-word, .n-label, .ab-rows .kicker, .ab-caps .kicker, .ab-caps li, .ab-co .body-l, .ct-head .body-l, .mailbox, .form > *, .foot-cta .btn');
-      unveil('.card-media, .look-strip > div, .ab-photo, .ab-co figure');
+      rise('.statement .body-l, .look-copy .body-l, .look-points li, .services .kicker, .sv .mk, .sv p, .sv ul, .steps li, .card-name, .sec-head .link, .n-word, .n-label, .ab-rows .kicker, .ab-caps .kicker, .ab-caps li, .ab-co .body-l, .ct-head .body-l, .mailbox, .form > *, .foot-cta .btn');
+      unveil('.card-media, .ba, .ab-photo, .ab-co figure');
+
+      // 사진 비교: 화면에 들어오면 선이 왼쪽 끝(전부 After)에서 가운데로 열리고, 그 뒤로는 천천히 좌우로 오간다.
+      // 사람이 직접 움직이는 동안(ba:hold)은 멈추고, 손을 떼면(ba:free) 그 자리에서 다시 오간다
+      (M.compare || []).forEach(function (it, i) {
+        var o = { p: 100 }, show = function () { if (!it.busy && !dead) it.set(o.p); }, loop = null, seen = false, dead = false;
+        var sway = function () { o.p = it.p; loop = gsap.timeline({ repeat: -1, yoyo: true }).to(o, { p: 30, duration: 2.6, ease: 'sine.inOut', onUpdate: show }).to(o, { p: 70, duration: 2.6, ease: 'sine.inOut', onUpdate: show }); };
+        var stop = function () { if (loop) { loop.kill(); loop = null; } gsap.killTweensOf(o); };
+        it.set(100);
+        ScrollTrigger.create({
+          trigger: it.el, start: 'top 80%', end: 'bottom 5%',
+          onEnter: function () { seen = true; stop(); gsap.to(o, { p: 50, duration: 1.6, ease: INOUT, delay: 0.5 + i * 0.12, onUpdate: show, onComplete: function () { if (!it.busy) sway(); } }); },
+          onEnterBack: function () { if (seen && !it.busy) { stop(); sway(); } },
+          onLeave: stop, onLeaveBack: stop,
+        });
+        var held = function () { stop(); }, freed = function () { if (seen && ScrollTrigger.isInViewport(it.el)) { stop(); gsap.delayedCall(1.2, function () { if (!it.busy && !loop && !dead) sway(); }); } };
+        it.el.addEventListener('ba:hold', held); it.el.addEventListener('ba:free', freed);
+        undo.push(function () { dead = true; stop(); it.el.removeEventListener('ba:hold', held); it.el.removeEventListener('ba:free', freed); it.set(50); });   // 언어를 바꿔 되돌릴 때
+      });
 
       // 숫자가 0에서 올라간다
       $('.ab-nums b').forEach(function (b) {
@@ -90,7 +109,7 @@
     });
     ScrollTrigger.refresh();
   }
-  function teardown() { if (ctx) { ctx.revert(); ctx = null; } }
+  function teardown() { undo.forEach(function (f) { f(); }); undo = []; if (ctx) { ctx.revert(); ctx = null; } }
 
   // ── 페이지 첫 장면 (로딩 화면이나 전환 막이 걷히는 순간에 시작)
   function intro() {

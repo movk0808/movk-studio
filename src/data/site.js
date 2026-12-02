@@ -11,11 +11,18 @@ MOVK.site = {
   hero: [
     { slug: 'movk-identity', src: 'assets/studio/hero.webp', video: 'assets/studio/hero.mp4', seconds: 5 },
     { slug: 'klozet-landing', src: 'assets/work/klozet-landing/wide.webp' },
+    { slug: 'oxybag', src: 'assets/work/oxybag/wide.webp' },
     { slug: 'klozet-campaign', src: 'assets/work/klozet-campaign/wide.webp' },
     { slug: 'jone-logics', src: 'assets/work/jone-logics/wide.webp' },
   ],
-  // 메인 '하나의 톤' 띠에 나란히 놓을 6개 (사진·영상 위주)
-  look: ['klozet-landing', 'klozet-campaign', 'jone-logics', 'klozet-film', 'movk-identity', 'oxybag-gifs'],
+  // 메인 '받은 사진 → 다시 만든 컷' 비교 4칸 (1·4번은 가로 16:9, 2·3번은 세로 3:4).
+  // 사진은 assets/compare/<id>-b.webp(받은 그대로)와 <id>-a.webp(다시 만든 컷), from 은 받은 사진의 종류(문구 키)
+  compare: [
+    { id: 'oxybag-hero', name: 'OXYBAG', from: 'ba.old' },
+    { id: 'partee-box', name: 'PARTEE Iron Beanie', from: 'ba.phone' },
+    { id: 'partee-open', name: 'PARTEE Iron Beanie', from: 'ba.phone' },
+    { id: 'oxybag-flat', name: 'OXYBAG', from: 'ba.old' },
+  ],
   // 메인 '선택한 작업'에 크게 보여줄 3개
   featured: ['klozet-landing', 'georaenote-app', 'jone-logics'],
 };

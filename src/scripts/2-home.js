@@ -1,4 +1,4 @@
-// 2-home.js — 메인 페이지: 첫 화면 슬라이드, 톤 띠, 주요 작업 카드
+// 2-home.js — 메인 페이지: 첫 화면 슬라이드, 사진 비교, 주요 작업 카드
 (function () {
   var M = window.MOVK;
   if (document.documentElement.dataset.page !== 'home') return;
@@ -55,10 +55,59 @@
   play(slides[0]);
   auto();
 
-  // 톤 띠: 작업 썸네일 6장을 나란히
-  var strip = document.getElementById('look-strip');
-  strip.innerHTML = M.site.look.map(function (slug) { return '<div>' + M.media(M.work(slug).tile) + '</div>'; }).join('');
-  M.watchVideos(strip);
+  // 사진 비교: 왼쪽은 받은 그대로(Before), 오른쪽은 다시 만든 컷(After). 가운데 선의 위치 --p(0~100%)만 바꾼다.
+  // 마우스는 올려서 움직이면 따라오고, 손가락은 좌우로 끌고, 키보드는 선에 초점을 두고 ←→ 로 옮긴다.
+  // 저절로 움직이는 부분은 9-motion.js 가 맡는다 (M.compare 의 set·busy 를 쓴다)
+  var baGrid = document.getElementById('ba-grid');
+  baGrid.innerHTML = M.site.compare.map(function (c) {
+    var src = 'assets/compare/' + c.id;
+    return '<figure class="ba" data-from="' + c.from + '">'
+      + '<div class="ba-layer ba-a"><img src="' + src + '-a.webp" alt="" loading="lazy" decoding="async" draggable="false"><span class="ba-tag">After</span></div>'
+      + '<div class="ba-layer ba-b"><img src="' + src + '-b.webp" alt="" loading="lazy" decoding="async" draggable="false"><span class="ba-tag">Before</span></div>'
+      + '<figcaption class="ba-name"><b>' + c.name + '</b><span></span></figcaption>'
+      + '<button type="button" class="ba-handle" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></span></button>'
+      + '</figure>';
+  }).join('');
+  M.compare = Array.prototype.map.call(baGrid.children, function (el) {
+    var handle = el.querySelector('.ba-handle'), it = { el: el, p: 50, busy: false };
+    it.set = function (p) {
+      it.p = Math.max(0, Math.min(100, p));
+      el.style.setProperty('--p', it.p + '%');
+      handle.setAttribute('aria-valuenow', Math.round(it.p));
+    };
+    var fromX = function (e) { var r = el.getBoundingClientRect(); it.set((e.clientX - r.left) / r.width * 100); };
+    var hold = function (on) { it.busy = on; el.dispatchEvent(new CustomEvent(on ? 'ba:hold' : 'ba:free')); };
+    var drag = false, down = null;
+    el.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hold(true); });
+    el.addEventListener('pointermove', function (e) {
+      if (down && !drag && Math.abs(e.clientX - down.x) > 6) { drag = true; hold(true); }   // 손가락: 좌우로 끌기 시작하면 따라온다 (세로로 밀면 페이지가 움직인다)
+      if (e.pointerType === 'mouse' || drag) fromX(e);
+    });
+    el.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hold(false); });
+    el.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') return; down = { x: e.clientX }; try { el.setPointerCapture(e.pointerId); } catch (err) {} });
+    el.addEventListener('pointerup', function (e) {
+      if (!down) return;
+      if (!drag) { hold(true); fromX(e); }                                                   // 톡 누르면 그 자리로
+      down = null; drag = false; hold(false);
+    });
+    el.addEventListener('pointercancel', function () { if (drag) hold(false); down = null; drag = false; });
+    handle.addEventListener('keydown', function (e) {
+      var d = { ArrowLeft: -5, ArrowRight: 5, ArrowDown: -5, ArrowUp: 5 }[e.key];
+      if (d) it.set(it.p + d); else if (e.key === 'Home') it.set(0); else if (e.key === 'End') it.set(100); else return;
+      e.preventDefault();
+    });
+    handle.addEventListener('focus', function () { hold(true); });
+    handle.addEventListener('blur', function () { hold(false); });
+    it.set(50);
+    return it;
+  });
+  function baText() {
+    M.compare.forEach(function (it) {
+      var from = M.t(it.el.dataset.from);
+      it.el.querySelector('.ba-name span').textContent = from;
+      it.el.querySelector('.ba-handle').setAttribute('aria-label', it.el.querySelector('.ba-name b').textContent + ' · ' + from + ' · ' + M.t('ba.aria'));
+    });
+  }
 
   // 주요 작업 3장
   var grid = document.getElementById('sel-grid');
@@ -69,5 +118,5 @@
     }).join('');
     M.watchVideos(grid);
   }
-  document.addEventListener('movk:lang', function () { caption(); cards(); });
+  document.addEventListener('movk:lang', function () { caption(); cards(); baText(); });
 })();

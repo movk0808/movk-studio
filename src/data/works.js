@@ -24,6 +24,23 @@ MOVK.works = [
     },
   },
   {
+    slug: 'oxybag', tone: '#2B3033', cat: 'web', year: 2025,
+    tile: { type: 'image', src: W + 'oxybag/tile.webp' },
+    gallery: [
+      { type: 'image', src: W + 'oxybag/wide.webp' },
+      { type: 'video', src: W + 'oxybag/g1.mp4', poster: W + 'oxybag/g1.webp' },
+      { type: 'image', src: W + 'oxybag/g2.webp' },
+      { type: 'video', src: W + 'oxybag/g3.mp4', poster: W + 'oxybag/g3.webp' },
+      { type: 'video', src: W + 'oxybag/g4.mp4', poster: W + 'oxybag/g4.webp' },
+      { type: 'image', src: W + 'oxybag/g5.webp' },
+    ],
+    t: {
+      en: { title: 'OXYBAG', kind: 'In-house product and brand site', scope: ['Product planning and development', 'Brand site in English', 'Studio stills and 13 GIFs', 'Crowdfunding pre-order'], desc: 'An inflatable protector that fits over the clubs in a golf bag. Its five air chambers inflate in about a minute and keep the clubs from knocking against each other. MOV-K developed and sold it as its own product, and we made the brand site, studio stills and GIFs for it.' },
+      ko: { title: 'OXYBAG', kind: '자체 제품·브랜드 사이트', scope: ['제품 기획·개발', '영문 브랜드 사이트', '스튜디오 컷·GIF 13개', '크라우드펀딩 사전 주문'], desc: '골프백에 꽂힌 클럽 위에 씌우는 공기 주입식 보호 커버입니다. 공기실 다섯 개가 약 1분 만에 부풀어 클럽끼리 부딪히는 것을 막아 줍니다. 모브케이가 직접 개발해 판매한 제품이고, 브랜드 사이트와 스튜디오 컷, GIF를 저희가 만들었습니다.' },
+      ja: { title: 'OXYBAG', kind: '自社製品・ブランドサイト', scope: ['製品企画・開発', '英語のブランドサイト', 'スタジオカット・GIF 13点', 'クラウドファンディングでの予約販売'], desc: 'ゴルフバッグに入れたクラブにかぶせる空気注入式の保護カバーです。5つの空気室が約1分でふくらみ、クラブ同士がぶつかるのを防ぎます。MOV-Kが自社で開発・販売した製品で、ブランドサイト、スタジオカット、GIFを制作しました。' },
+    },
+  },
+  {
     slug: 'georaenote-app', tone: '#1E3A5F', cat: 'app', year: 2026,
     tile: { type: 'video', src: W + 'georaenote-app/tile.mp4', poster: W + 'georaenote-app/tile.webp' },
     gallery: [

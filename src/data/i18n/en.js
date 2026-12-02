@@ -32,8 +32,12 @@ MOVK.i18n.en = {
   'sv.4.d': 'Name, story, launch plan, and the pages that carry them. We plan what to say before we decide how it looks.',
   'sv.4.l': ['Naming and brand story', 'Launch and crowdfunding pages', 'Marketplace detail pages', 'Ad and social visuals'],
 
-  'look.title': 'One look across<br>every image',
-  'look.body': 'Before production, we define the lighting, the color palette and the grain. Then we color-grade or recreate the photos, GIFs and videos to match, including any assets you already have.',
+  'look.title': 'From phone photo<br>to campaign shot',
+  'look.body': 'There is no need to book a shoot. Take photos or video clips of your product, work site or shop on your phone and send us the files. We use AI to rework the lighting, backdrop and framing so the photo looks like it was shot on a high-end camera. For video, we adjust the framing and mood. The product itself stays exactly as it is.',
+  'look.p1.t': 'What you send', 'look.p1.d': 'Phone photos or clips of your product, work site or shop. No special setup needed.',
+  'look.p2.t': 'What we change', 'look.p2.d': 'Lighting, backdrop and framing in photos. Framing and mood in video.',
+  'look.p3.t': 'What stays the same', 'look.p3.d': 'The shape of the product, its logo, its lettering and every detail.',
+  'ba.phone': 'Phone photo', 'ba.old': 'Earlier product shot', 'ba.aria': 'Before and after. Use the arrow keys to move the divider',
 
   'sel.title': 'Selected work', 'sel.all': 'All work',
 

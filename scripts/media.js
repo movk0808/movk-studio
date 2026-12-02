@@ -2,6 +2,7 @@
 // 사이트를 고칠 때마다 돌릴 필요는 없고, 작업 사례의 사진·영상을 바꿀 때만 실행한다.
 //   필요: ffmpeg(PATH), sharp(환경변수 SHARP_DIR = sharp가 설치된 폴더)
 //   실행: node scripts/media.js            (GEN_DIR = Magnific에서 받은 원본 폴더가 있으면 스튜디오 비주얼도 다시 만든다)
+//         ONLY=oxybag node scripts/media.js   (저장 경로에 그 글자가 들어간 파일만 다시 만든다)
 // 톤 보정 값은 scripts/grade.js 한 곳에 있다 (KLOZET 캠페인 룩: 차가운 청회색, 포인트 색 하나).
 // ffmpeg가 한글 경로에서 실패하는 경우가 있어, 영상은 임시 폴더(영문 경로)에서 처리한 뒤 복사한다.
 const fs = require('node:fs');
@@ -21,6 +22,10 @@ const KLOZET_VID = path.join(DESK, 'KLOZET_랜딩페이지_제출_20261127', 'HT
 const NOTE = path.join(DESK, '카드대금앱');
 const MOVING = path.join(AGENT, 'moving-site', 'src', 'assets');
 const DETAIL = path.join(AGENT, 'site', 'assets', 'detail');
+const OXY = path.join(AGENT, 'references', 'mov-k-com', 'files', 'wp-content', 'uploads', '2025', '06'); // mov-k.com 에서 받아 둔 OXYBAG 원본
+const OXY_NEW = path.join(AGENT, 'outputs', 'images');   // 캠페인 룩으로 다시 만든 OXYBAG 컷 (20261202-oxybag-*-campaignlook.png)
+const BEANIE = path.join(DESK, '영상에이전트');           // 아이언비니: 휴대폰 원본(00_레퍼런스)과 다시 만든 컷(02_이미지)
+const ONLY = process.env.ONLY || '';   // 일부만 다시 만들 때
 const GEN = process.env.GEN_DIR || TMP; // Magnific에서 받은 원본(hero.mp4, hero.png, k-detail.png, bts.png, person.png) 폴더
 
 const ensure = f => (fs.mkdirSync(path.dirname(f), { recursive: true }), f);
@@ -33,6 +38,7 @@ const backdrop = (w, h) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" 
 
 // 사진 한 장: 크기 맞춤 → 공통 톤 → WebP. opt.raw 는 이미 룩에 맞는 스튜디오 컷(보정 없이 크기만), opt.on 은 투명 그림을 배경지 위에 올림
 async function still(src, dst, w, h, opt = {}) {
+  if (ONLY && !dst.includes(ONLY)) return;
   const out = ensure(path.join(OUT, dst));
   let img = sharp(src);
   if (opt.on) {
@@ -50,6 +56,7 @@ async function still(src, dst, w, h, opt = {}) {
 
 // 움직이는 WebP: 모든 장면을 같은 값으로 보정해 다시 저장
 async function animated(src, dst) {
+  if (ONLY && !dst.includes(ONLY)) return;
   const out = ensure(path.join(OUT, dst));
   const meta = await sharp(src, { animated: true }).metadata();
   const { data, info } = await sharp(src, { animated: true }).raw().toBuffer({ resolveWithObject: true });
@@ -62,6 +69,7 @@ async function animated(src, dst) {
 
 // 영상: 가운데 장면에서 색 기운을 재고, 같은 보정을 LUT 파일로 만들어 ffmpeg에 넘긴다
 async function video(src, dst, vf, opt = {}) {
+  if (ONLY && !dst.includes(ONLY)) return;
   const out = ensure(path.join(OUT, dst));
   const id = ++n, a = `in${id}${path.extname(src)}`, b = `out${id}.mp4`;
   fs.copyFileSync(src, path.join(TMP, a));
@@ -76,8 +84,8 @@ async function video(src, dst, vf, opt = {}) {
   if (opt.complex) args.push('-filter_complex', filter); else args.push('-vf', filter);
   ff([...args, '-an', '-c:v', 'libx264', '-crf', String(opt.crf || 24), '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', b]);
   fs.copyFileSync(path.join(TMP, b), out);
-  // 첫 화면용 정지 이미지(poster)
-  ff(['-i', b, '-frames:v', '1', '-q:v', '2', `poster${id}.jpg`]);
+  // 첫 화면용 정지 이미지(poster). 검은 화면에서 시작하는 영상은 opt.posterAt(초)로 다른 장면을 고른다
+  ff(['-ss', String(opt.posterAt || 0), '-i', b, '-frames:v', '1', '-q:v', '2', `poster${id}.jpg`]);
   await sharp(path.join(TMP, `poster${id}.jpg`)).webp({ quality: 80 }).toFile(out.replace(/\.mp4$/, '.webp'));
   log.push(`${dst}  ${Math.round(fs.statSync(out).size / 1024)}KB`);
 }
@@ -127,6 +135,30 @@ const cropTile = 'crop=ih*5/8:ih,scale=640:1024';
   await still(path.join(MOVING, 'images', 'moving-office.jpg'), 'work/jone-logics/wide.webp', 2400);
   await still(path.join(MOVING, 'images', 'feature-office.jpg'), 'work/jone-logics/g1.webp', 1600);
   await still(path.join(MOVING, 'images', 'disposal-loading.jpg'), 'work/jone-logics/g2.webp', 1600);
+
+  // OXYBAG 골프 클럽 보호 커버 (자체 제품). 사진 4장은 mov-k.com 원본을 참조로 캠페인 룩에 맞춰 다시 만든 컷(제품 모양·로고·글자는 원본 그대로),
+  // GIF는 원본을 영상으로 바꿔 가볍게
+  const o = name => path.join(OXY, name);
+  const on = name => path.join(OXY_NEW, '20261202-oxybag-' + name + '-campaignlook.png');
+  await still(on('glove'), 'work/oxybag/tile.webp', ...TILE, { raw: true, position: 'top' });
+  await still(on('hero'), 'work/oxybag/wide.webp', 2400, 0, { raw: true, q: 82 });
+  await video(o('001_HD.gif'), 'work/oxybag/g1.mp4', 'scale=1280:720', { posterAt: 2.4 });
+  await still(on('flat'), 'work/oxybag/g2.webp', 2000, 0, { raw: true });
+  await video(o('08.gif'), 'work/oxybag/g3.mp4', 'scale=854:480');
+  await video(o('02.gif'), 'work/oxybag/g4.mp4', 'scale=854:480');
+  await still(on('side'), 'work/oxybag/g5.webp', 1600, 0, { raw: true });
+
+  // 메인 '받은 사진 → 다시 만든 컷' 비교 (compare/<이름>-b.webp = 받은 그대로, -a.webp = 다시 만든 컷). 둘 다 보정하지 않고 크기만 맞춘다
+  const pair = async (id, before, after, w, h, pos) => {
+    await still(before, `compare/${id}-b.webp`, w, h, { raw: true, position: pos || 'centre', q: 78 });
+    await still(after, `compare/${id}-a.webp`, w, h, { raw: true, q: 82 });
+  };
+  const braw = name => path.join(BEANIE, '00_레퍼런스', '아이언비니', '패키지_20261202', name);
+  const bnew = name => path.join(BEANIE, '02_이미지', '아이언비니', '와디즈새소식', '20261202-아이언비니-새소식-' + name + '-3x4.jpg');
+  await pair('oxybag-hero', o('화질개선-썸네일.png'), on('hero'), 1920, 1080);
+  await pair('oxybag-flat', o('웹-3333.png'), on('flat'), 1920, 1080);
+  await pair('partee-box', braw('04_닫힘_정면.jpg'), bnew('01-손선물'), 1080, 1440);
+  await pair('partee-open', braw('03_열림_민트.jpg'), bnew('02-열림민트'), 1080, 1440);
 
   // PARTEE · OXYBAG 상세페이지 (세로로 긴 이미지의 윗부분을 타일로) 와 움직이는 컷
   await still(path.join(DETAIL, 'beanie-01.webp'), 'work/partee-detail/tile.webp', ...TILE, { position: 'top' });

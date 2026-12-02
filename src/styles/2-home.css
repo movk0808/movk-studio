@@ -1,4 +1,4 @@
-/* 2-home.css — 메인 페이지: 전면 슬라이드, 소개, 하는 일, 톤, 주요 작업, 진행 방식 */
+/* 2-home.css — 메인 페이지: 전면 슬라이드, 소개, 하는 일, 사진 비교, 주요 작업, 진행 방식 */
 
 /* 첫 화면 슬라이드 */
 .hero { position: relative; height: 100svh; min-height: 560px; overflow: hidden; background: #0b0a09; }
@@ -42,12 +42,42 @@ html:not(:lang(en)) .sv h3 { font-weight: 600; line-height: 1.3; }
 .sv li { padding-bottom: 8px; border-bottom: 1px solid var(--paper-line); }
 @media (max-width: 900px) { .sv { grid-template-columns: 28px 1fr; } .sv p, .sv ul { grid-column: 2; } }
 
-/* 하나의 톤 */
+/* 받은 사진 → 다시 만든 컷 (비교). 칸마다 가운데 선의 위치 --p 하나로 움직인다: 선 왼쪽이 Before, 오른쪽이 After */
 .look-copy { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(32px, 6vw, 120px); align-items: end; padding-bottom: clamp(40px, 5vw, 96px); }
-.look-strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
-.look-strip > * { aspect-ratio: 5 / 8; overflow: hidden; background: var(--bg-2); }
-.look-strip :is(img, video) { width: 100%; height: 100%; object-fit: cover; }
-@media (max-width: 900px) { .look-copy { grid-template-columns: 1fr; } .look-strip { grid-template-columns: repeat(3, 1fr); } }
+.ba-grid { display: grid; grid-template-columns: .75fr 1.028fr .75fr; gap: 4px; }   /* 윗줄: 가로 + 세로, 아랫줄: 세로 + 가로. 세로 칸(3:4)이 줄 높이를 정한다 */
+.ba { position: relative; overflow: hidden; background: var(--bg-2); --p: 50%; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: ew-resize; }
+.ba:nth-child(1) { grid-column: 1 / 3; }
+.ba:nth-child(4) { grid-column: 2 / 4; }
+.ba:nth-child(2), .ba:nth-child(3) { aspect-ratio: 3 / 4; }
+.ba-layer { position: absolute; inset: 0; }
+.ba-layer img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.ba-b { clip-path: inset(0 calc(100% - var(--p)) 0 0); }
+.ba-tag, .ba-name { position: absolute; display: flex; gap: 8px; padding: 8px 10px; background: rgba(18, 17, 16, .72); color: var(--ink); font-size: var(--t-1); font-weight: 500; line-height: 1; border-radius: 2px; white-space: nowrap; }
+.ba-tag { bottom: 12px; }
+.ba-b .ba-tag { left: 12px; }
+.ba-a .ba-tag { right: 12px; }
+.ba-name { z-index: 3; pointer-events: none; top: 12px; left: 12px; max-width: calc(100% - 24px); overflow: hidden; }
+.ba-name span { color: var(--ink-2); font-weight: 400; }
+.ba-handle { position: absolute; z-index: 2; top: 0; bottom: 0; left: var(--p); width: 44px; margin-left: -22px; display: grid; place-items: center; cursor: ew-resize; }
+.ba-handle::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 1.5px; margin-left: -.75px; background: var(--ink); }
+.ba-handle span { position: relative; width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: var(--bg); display: grid; place-items: center; transition: transform .16s var(--ease); }
+.ba:hover .ba-handle span, .ba-handle:focus-visible span { transform: scale(1.1); }
+.ba-handle:focus-visible { outline: none; }
+.ba-handle:focus-visible span { outline: 2px solid var(--accent-hi); outline-offset: 3px; }
+.ba-handle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.look-points { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 2.4vw, 48px); padding: clamp(40px, 5vw, 96px) var(--gut) 0; }
+.look-points li { display: grid; gap: 12px; align-content: start; padding-top: 24px; border-top: 1px solid var(--line); }
+.look-points h3 { font-size: var(--t-5); font-weight: 500; letter-spacing: -.01em; line-height: 1.2; margin-top: 12px; }
+.look-points p { color: var(--ink-2); font-size: var(--t-3); max-width: 26em; }
+@media (max-width: 900px) { .look-copy { grid-template-columns: 1fr; } }
+@media (max-width: 760px) {
+  .ba-grid { grid-template-columns: 1fr 1fr; }
+  .ba:nth-child(1), .ba:nth-child(4) { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+  .ba-name span { display: none; }
+  .ba-tag, .ba-name { padding: 6px 8px; }
+  .ba-tag { bottom: 8px; } .ba-b .ba-tag, .ba-name { left: 8px; } .ba-a .ba-tag { right: 8px; } .ba-name { top: 8px; }
+  .look-points { grid-template-columns: 1fr; }
+}
 
 /* 주요 작업: 세 장을 계단처럼 어긋나게 */
 .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: clamp(32px, 4vw, 72px); }
