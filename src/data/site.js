@@ -23,6 +23,6 @@ MOVK.site = {
     { id: 'partee-open', name: 'PARTEE Iron Beanie', from: 'ba.phone' },
     { id: 'oxybag-flat', name: 'OXYBAG', from: 'ba.old' },
   ],
-  // 메인 '선택한 작업'에 크게 보여줄 3개
-  featured: ['klozet-landing', 'georaenote-app', 'jone-logics'],
+  // 메인 '선택한 작업'에 크게 보여줄 3개 (케이스 스터디가 있는 작업은 카드를 누르면 케이스 스터디가 바로 열린다)
+  featured: ['ykwon', 'jone-logics', 'klozet-landing'],
 };

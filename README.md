@@ -5,7 +5,7 @@
 
 구성은 [Plus X](https://www.plus-ex.com/experience)의 뼈대(검은 바탕, 전면 슬라이드, 큰 윤곽선 글자 필터, 세로형 썸네일 3열)와 [NOWCOS](https://www.nowcos.com/ko)의 큰 글자 구역을 따르고, 문구·사진·로고는 모두 자체 제작입니다.
 
-- 사이트: https://movk0808.github.io/movk-studio/
+- 사이트: https://studio.mov-k.com/ (2026-12-02 연결. 예전 주소 https://movk0808.github.io/movk-studio/ 는 새 주소로 자동으로 넘어간다)
 - 저장소: https://github.com/movk0808/movk-studio (main에 올리면 1분 안에 자동 배포)
 
 ## 바로 시작하기
@@ -34,8 +34,9 @@ Node 18 이상이 필요합니다. `npm install`은 필요 없습니다.
 | `src/templates/` | 페이지 틀. `layout.html`(공통 뼈대), `partials/`(상단·하단), `pages/`(페이지별 내용) |
 | `src/styles/` | 스타일. `1-base.css`(색·글꼴·상단·메뉴·하단), `2-home.css`(메인), `3-pages.css`(작업·소개·문의), `4-motion.css`(로딩 화면·전환 막) |
 | `src/scripts/` | 동작. `1-app.js`(언어·메뉴), `2-home.js`(슬라이드), `3-work.js`(필터·상세), `4-pages.js`(소개·문의), `9-motion.js`(모든 움직임) |
+| `src/case/` | **케이스 스터디**. 한 폴더 = 한 편(`index.html` + `img/`). 사이트 틀을 쓰지 않는 따로 선 페이지이고 한국어만 있습니다 |
 | `src/assets/` | 로고(`brand/`), 스튜디오 비주얼(`studio/`), 작업 사진·영상(`work/<slug>/`), 모션 라이브러리(`vendor/`) |
-| `scripts/` | `build.js`(사이트 만들기), `dev.js`(미리보기), `media.js`(사진·영상 변환), `grade.js`(공통 톤 계산) |
+| `scripts/` | `build.js`(사이트 만들기), `dev.js`(미리보기), `portable.js`(더블클릭으로 여는 공유용 zip 만들기), `media.js`(사진·영상 변환), `grade.js`(공통 톤 계산) |
 | `dist/` | 만들어진 결과물. **직접 고치지 않습니다** (다시 만들면 덮어씁니다) |
 
 ## 자주 하는 수정
@@ -46,7 +47,11 @@ Node 18 이상이 필요합니다. `npm install`은 필요 없습니다.
 | 이메일 바꾸기 | `src/data/site.js` 의 `email` |
 | 작업 사례 추가 | `src/data/works.js` 에 항목 하나 추가, 사진은 `src/assets/work/<slug>/` 에 넣기 |
 | 메인 슬라이드 바꾸기 | `src/data/site.js` 의 `hero` (작업 slug + 가로 이미지. `video`를 적으면 그 장면은 영상으로 재생되고 `seconds`만큼 머뭅니다) |
-| 메인 '주요 작업' 3개 바꾸기 | `src/data/site.js` 의 `featured` |
+| 메인 '주요 작업' 3개 바꾸기 | `src/data/site.js` 의 `featured` (케이스 스터디가 있는 작업은 카드를 누르면 케이스 스터디가 바로 열립니다) |
+| 메인 첫 화면 문구 바꾸기 | `src/data/i18n/*.js` 의 `hero.eyebrow`(윗줄) · `hero.title`(큰 제목) · `hero.sub`(아랫줄) |
+| 메인 구역 순서 바꾸기 | `src/templates/pages/home.html` 의 `<section>` 덩어리를 통째로 옮깁니다 (지금: 첫 화면 → 사진 비교 → 주요 작업 → 소개 → 하는 일 → 진행 방식) |
+| 케이스 스터디 추가 | `src/case/<이름>/index.html` 을 넣고 `src/data/works.js` 의 그 작업에 `case: 'case/<이름>/index.html'` 을 적습니다. 상세 화면에 '케이스 스터디 보기' 버튼이 생기고 사이트맵에도 들어갑니다 |
+| 검색 제목·설명 바꾸기 | 네 페이지는 `scripts/build.js` 맨 위의 `SEO`, 케이스 스터디는 그 파일 `<head>` 의 `description` |
 | 메인 사진 비교(Before/After) 바꾸기 | `src/data/site.js` 의 `compare` (4칸: 1·4번 가로 16:9, 2·3번 세로 3:4). 사진은 `src/assets/compare/<id>-b.webp`(받은 그대로), `<id>-a.webp`(다시 만든 컷). 변환은 `scripts/media.js` 의 `pair(...)` 줄 |
 | 색 바꾸기 | `src/styles/1-base.css` 맨 위 `:root` 의 값 |
 | 글자 크기 바꾸기 | `src/styles/1-base.css` 맨 위 `:root` 의 `--t-1` ~ `--t-10` (모든 글자가 이 열 단계 중 하나를 씁니다) |
@@ -70,6 +75,22 @@ npm run media
 - **기존 사진을 다시 만들 때는 제품이 달라지면 안 됩니다.** 원본 사진을 참조 이미지로 넣고, 모양·부품·로고·글자를 프롬프트에 적어 잠근 뒤, 결과를 원본과 확대해서 대조합니다. 작은 글자(예: OXYBAG 아래 `オキシバッグ`, `SEOUL`)는 생성 모델이 자주 틀리므로 틀리면 원본대로 바로잡은 뒤에만 씁니다.
 - 메인의 사진 비교(Before/After)에 쓰는 사진은 `src/assets/compare/`에 있습니다. Before는 받은 사진을 **보정 없이** 크기만 맞춘 것이고(톤을 손대면 비교가 거짓이 됩니다), After는 다시 만든 컷입니다. 아이언비니 원본은 `Desktop/영상에이전트/00_레퍼런스/아이언비니/패키지_20261202/`(휴대폰 사진), 다시 만든 컷은 `…/02_이미지/아이언비니/와디즈새소식/`.
 - 스튜디오 키 비주얼(붉은 도형 조형물, 촬영장 전경, 인물 컷)과 메인 영상(Kling 2.5, 5초)은 Magnific에서 생성했습니다. 원본은 상위 폴더의 `outputs/images/20261130-*-campaignlook*.png`, `outputs/videos/20261130-movk-studio-hero-campaignlook.mp4`, 프롬프트 기록은 `outputs/log.md`. 원본 폴더를 환경변수 `GEN_DIR`로 넘기면(파일 이름 `hero.mp4`, `hero.png`, `k-detail.png`, `bts.png`, `person.png`) 스튜디오 비주얼도 다시 만듭니다.
+
+## 케이스 스터디
+
+2026-12-08 팀원이 만든 두 편(제이원로직스, 와이권)을 `src/case/`에 넣었습니다. 빌드는 폴더를 그대로 `dist/case/`로 옮기고 HTML 안의 `{{site}}`만 배포 주소로 바꿉니다.
+
+- 사이트 틀(상단·하단·언어 전환·페이지 전환 막)을 쓰지 않는 **따로 선 페이지**입니다. 스타일과 스크립트가 파일 안에 들어 있고, 왼쪽 위 "MOVK STUDIO"가 메인으로 돌아가는 링크입니다.
+- 글꼴(Anton, JetBrains Mono, Pretendard, Wanted Sans)은 구글·jsDelivr에서 받아 옵니다. 와이권 편의 GSAP·Lenis는 사이트 사본(`assets/vendor/`)을 씁니다(받은 파일은 외부 주소였습니다).
+- 와이권 편의 `live/`는 와이권 시안 C 첫 화면을 그대로 담은 사본입니다(노트북 그림 안에서 스크롤). **2026-12-06 무렵의 사본이라 지금 시안과 다릅니다**(포인트 색이 예전 주황 `#FF5B1F`, 3D 화면이 눌러야 켜지던 때). 검색 차단(`noindex`)이 걸려 있습니다. 새 사본으로 바꾸려면 `ykwon-site`에서 `node scripts/share.js c`로 만든 것을 같은 구조로 넣습니다.
+- 받은 파일에서 고친 것: 검색 설명·대표 주소·공유 정보·아이콘 추가, 와이권 편 스크립트에 빠져 있던 `const mm = G.matchMedia()` 한 줄(이 줄이 없어 3D 화면 확대, 위쪽 진행 막대, 메뉴 표시, 마우스 원이 멈춰 있었습니다).
+- **공개 전에 고객사 확인이 필요한 것**: 와이권은 아직 시안 단계라 사이트가 공개되지 않았습니다. 케이스 스터디와 `live/` 사본에는 와이권의 전화번호·메일, 대표 이름, "국내 유일" 표현이 들어 있습니다. 제이원로직스 편의 "현장 원본" 세 장은 흐리게 처리한 사진입니다.
+
+## 검색 (구글·네이버)
+
+- 페이지마다 다른 제목·설명(`build.js`의 `SEO`), 대표 주소, 공유 그림, 구조화 정보(스튜디오·회사), `sitemap.xml`(네 페이지 + 케이스 스터디), `robots.txt`, 404 페이지를 빌드가 만듭니다.
+- 스타일·스크립트 주소에는 내용 지문(`?v=`)이 붙어, 고친 뒤 방문자 브라우저가 옛 파일을 쓰지 않습니다.
+- **알려진 약점**: 주소 하나에서 스크립트가 언어를 바꿔 넣는 방식이라, 파일 자체에는 본문 글이 없고(`data-t` 자리만 있음) 제목·설명이 영어입니다. 구글은 스크립트를 실행해 읽지만 네이버는 약합니다. 한국어 검색("홈페이지 제작" 등)에 제대로 나오게 하려면 언어별 주소(`/`, `/ko/`, `/ja/`)로 글이 들어간 파일을 따로 만들고 서로 이어 주어야 합니다(아직 안 함). 구글 서치 콘솔·네이버 서치어드바이저 등록도 아직입니다.
 
 ## 움직임 (모션)
 
@@ -101,5 +122,7 @@ npm run media
 
 ## 아직 정해지지 않은 것
 
+- 움직임 시간은 처음 만든 그대로입니다(로딩 약 3초, 제목 등장 1.1초, 사진 열림 1.2초, 페이지 전환 약 1.5초). 와이권 작업에서 정리한 '빠르다'의 기준(등장 0.6~0.75초, 전환 합쳐 0.6초, 로딩 1초 안쪽)보다 느립니다. 줄일지는 미정.
+- 케이스 스터디는 한국어만 있습니다(영어·일본어 화면의 버튼에 "in Korean" 표시).
 - 문의 양식은 서버로 전송되지 않습니다. 입력 내용을 정리해 복사하게 하고, 이메일로 받습니다.
-- 개인 도메인은 아직 연결하지 않았습니다. 연결할 때는 저장소 Settings → Secrets and variables → Actions → Variables에 `CUSTOM_DOMAIN`(예: `movkstudio.com`)을 넣고, Settings → Pages에서 같은 도메인을 입력합니다.
+- 도메인: `studio.mov-k.com` (2026-12-02 연결). 호스팅은 그대로 GitHub Pages 다. 카페24 DNS 관리(도메인관리 → DNS 관리 → 별칭(CNAME) 관리)에 `studio` → `movk0808.github.io` 한 줄이 있고, 저장소 Settings → Pages 의 Custom domain 이 `studio.mov-k.com`, Enforce HTTPS 가 켜져 있다. 빌드할 때 주소는 Actions 가 Pages 설정에서 읽어 `SITE_URL` 로 넘기므로 코드에서 고칠 곳은 없다. 도메인을 바꾸려면 DNS 를 먼저 바꾸고 반영된 뒤에 Pages 설정을 바꾼다(순서가 반대면 그동안 사이트가 열리지 않는다).

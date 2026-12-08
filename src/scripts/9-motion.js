@@ -30,7 +30,7 @@
   // 글자가 줄 단위로 아래에서 올라온다. now=true 면 스크롤을 기다리지 않고 바로
   function lines(sel, now, delay) {
     $(sel).forEach(function (el, i) {
-      SplitText.create(el, {
+      el._split = SplitText.create(el, {
         type: 'lines', mask: 'lines', autoSplit: true,
         onSplit: function (self) {
           var v = { yPercent: 110, duration: 1.1, ease: 'power4.out', stagger: 0.09, delay: (delay || 0) + (now ? i * 0.08 : 0) };
@@ -121,7 +121,7 @@
       gsap.fromTo(img, { scale: 1.4 }, { scale: film ? 1 : 1.06, duration: 2.4, ease: OUT });
       if (!film) gsap.to(img, { scale: 1.13, duration: 9, ease: 'none', delay: 2.4 });
       lines('.hero-title', true, 0.25);
-      gsap.from('.hero-meta > *, .hero-nav > *', { y: 24, opacity: 0, duration: 0.9, ease: OUT, stagger: 0.08, delay: 0.9, clearProps: 'all' });
+      gsap.from('.hero-eyebrow, .hero-sub, .hero-meta > *, .hero-nav > *', { y: 24, opacity: 0, duration: 0.9, ease: OUT, stagger: 0.08, delay: 0.9, clearProps: 'all' });
       progress();
     }
     if (page === 'work') {
@@ -243,7 +243,12 @@
 
   // ── 시작 순서. 문구가 채워진 뒤(movk:lang) 움직임을 건다
   var started = false;
-  document.addEventListener('click', function (e) { if (started && e.target.closest('[data-lang]')) teardown(); }, true);   // 언어 버튼: 문구가 바뀌기 전에 되돌린다
+  document.addEventListener('click', function (e) {
+    if (!started || !e.target.closest('[data-lang]')) return;
+    teardown();
+    // 첫 화면 제목의 줄 나누기는 intro()에서 걸려 teardown 밖에 있다. 그대로 두면 제목 폭이 바뀔 때 처음 언어의 문구로 되돌아간다
+    $('.hero-title').forEach(function (el) { if (el._split) { el._split.revert(); el._split = null; } });
+  }, true);   // 언어 버튼: 문구가 바뀌기 전에 되돌린다
   document.addEventListener('movk:lang', function () {
     if (started) return setup();
     started = true;

@@ -114,7 +114,7 @@
   function cards() {
     grid.innerHTML = M.site.featured.map(function (slug) {
       var w = M.work(slug), t = w.t[M.lang];
-      return '<a class="card" href="work.html#' + slug + '"><div class="card-media">' + M.media(w.tile, t.title) + '</div><div class="card-name"><b>' + t.title + '</b><span>' + t.kind + '</span></div></a>';
+      return '<a class="card" href="' + (w.case || 'work.html#' + slug) + '"><div class="card-media">' + M.media(w.tile, t.title) + '</div><div class="card-name"><b>' + t.title + '</b><span>' + t.kind + '</span></div></a>';
     }).join('');
     M.watchVideos(grid);
   }

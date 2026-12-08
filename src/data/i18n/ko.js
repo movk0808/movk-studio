@@ -10,7 +10,9 @@ MOVK.i18n.ko = {
   'nav.menu': '메뉴', 'nav.close': '닫기',
   'marquee': ['브랜드 기획', '홈페이지', '제품 비주얼', 'GIF·영상', '웹앱', '모바일 앱', '한국어, 영어, 일본어'],
 
-  'hero.title': '제품 브랜드를 기획하고<br>홈페이지, 비주얼,<br>앱을 만듭니다',
+  'hero.eyebrow': '시간도, 자원도 부족해도 괜찮습니다',
+  'hero.title': '가볍게 시작하고,<br>빠르게 끝내세요',
+  'hero.sub': '휴대폰 사진과 서비스 설명만 있으면 됩니다. <br>쉬지 않고 영업하는 홈페이지를 만들어 드립니다.',
   'hero.works': '개 작업',
   'hero.view': '작업 보기',
   'hero.scroll': '스크롤',
@@ -52,7 +54,7 @@ MOVK.i18n.ko = {
 
   'wk.count': '개 작업',
   'wk.f.all': 'All', 'wk.f.web': 'Web', 'wk.f.app': 'App', 'wk.f.visual': 'Visual',
-  'wk.scope': '한 일', 'wk.year': '연도', 'wk.close': '닫기', 'wk.next': '다음',
+  'wk.scope': '한 일', 'wk.year': '연도', 'wk.close': '닫기', 'wk.next': '다음', 'wk.case': '케이스 스터디 보기',
 
   'ab.words': ['Plan', 'Look', 'Build', 'Launch', 'Care'],
   'ab.lead': 'MOVK STUDIO는 주식회사 모브케이의 크리에이티브 스튜디오입니다. 제품을 만들고, 그 제품을 파는 홈페이지와 영상과 앱을 만듭니다.',

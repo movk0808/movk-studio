@@ -1,8 +1,10 @@
-<!-- 메인: 화면을 꽉 채우는 슬라이드(작업 사례) → 소개 → 하는 일 → 사진 비교 → 주요 작업 → 진행 방식 -->
+<!-- 메인: 화면을 꽉 채우는 슬라이드(작업 사례) → 사진 비교 → 주요 작업 → 소개 → 하는 일 → 진행 방식 -->
 <section class="hero" id="hero" aria-roledescription="carousel">
   <div class="hero-slides" id="hero-slides"></div>
   <div class="hero-copy">
+    <p class="hero-eyebrow" data-t="hero.eyebrow"></p>
     <h1 class="hero-title" data-t="hero.title"></h1>
+    <p class="hero-sub" data-t="hero.sub"></p>
     <div class="hero-meta">
       <a class="count" href="work.html"><b id="hero-count"></b><span data-t="hero.works"></span></a>
       <a class="hero-cap" id="hero-cap" href="work.html"></a>
@@ -12,21 +14,6 @@
     <span class="hero-num" aria-live="polite"><b id="hero-now">01</b><i></i><span id="hero-total">04</span></span>
     <button type="button" class="sq" id="hero-prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/></svg></button>
     <button type="button" class="sq" id="hero-next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M6 10l6 6 6-6"/></svg></button>
-  </div>
-</section>
-
-<section class="statement pad">
-  <h2 class="display" data-t="st.title"></h2>
-  <p class="body-l" data-t="st.body"></p>
-</section>
-
-<section class="services paper pad" id="services">
-  <p class="kicker" data-t="sv.kicker"></p>
-  <div class="sv-list">
-    <article class="sv"><svg class="mk"><use href="#mk-1"/></svg><h3 data-t="sv.1.t"></h3><p data-t="sv.1.d"></p><ul data-tl="sv.1.l"></ul></article>
-    <article class="sv"><svg class="mk"><use href="#mk-2"/></svg><h3 data-t="sv.2.t"></h3><p data-t="sv.2.d"></p><ul data-tl="sv.2.l"></ul></article>
-    <article class="sv"><svg class="mk"><use href="#mk-3"/></svg><h3 data-t="sv.3.t"></h3><p data-t="sv.3.d"></p><ul data-tl="sv.3.l"></ul></article>
-    <article class="sv"><svg class="mk"><use href="#mk-4"/></svg><h3 data-t="sv.4.t"></h3><p data-t="sv.4.d"></p><ul data-tl="sv.4.l"></ul></article>
   </div>
 </section>
 
@@ -50,6 +37,21 @@
     <a class="link" href="work.html"><span data-t="sel.all"></span><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   </div>
   <div class="sel-grid" id="sel-grid"></div>
+</section>
+
+<section class="statement pad">
+  <h2 class="display" data-t="st.title"></h2>
+  <p class="body-l" data-t="st.body"></p>
+</section>
+
+<section class="services paper pad" id="services">
+  <p class="kicker" data-t="sv.kicker"></p>
+  <div class="sv-list">
+    <article class="sv"><svg class="mk"><use href="#mk-1"/></svg><h3 data-t="sv.1.t"></h3><p data-t="sv.1.d"></p><ul data-tl="sv.1.l"></ul></article>
+    <article class="sv"><svg class="mk"><use href="#mk-2"/></svg><h3 data-t="sv.2.t"></h3><p data-t="sv.2.d"></p><ul data-tl="sv.2.l"></ul></article>
+    <article class="sv"><svg class="mk"><use href="#mk-3"/></svg><h3 data-t="sv.3.t"></h3><p data-t="sv.3.d"></p><ul data-tl="sv.3.l"></ul></article>
+    <article class="sv"><svg class="mk"><use href="#mk-4"/></svg><h3 data-t="sv.4.t"></h3><p data-t="sv.4.d"></p><ul data-tl="sv.4.l"></ul></article>
+  </div>
 </section>
 
 <section class="process pad">

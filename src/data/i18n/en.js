@@ -10,7 +10,9 @@ MOVK.i18n.en = {
   'nav.menu': 'Menu', 'nav.close': 'Close',
   'marquee': ['Brand planning', 'Websites', 'Product visuals', 'GIF and film', 'Web apps', 'Mobile apps', 'English, Korean, Japanese'],
 
-  'hero.title': 'Planning, websites,<br>visuals and apps<br>for product brands',
+  'hero.eyebrow': 'Short on time? Short on resources? That’s fine.',
+  'hero.title': 'Start light.<br>Finish fast.',
+  'hero.sub': 'All you need are phone photos and a few lines about what you do. We’ll turn them into a website that sells for you around the clock.',
   'hero.works': 'projects',
   'hero.view': 'View project',
   'hero.scroll': 'Scroll',
@@ -52,7 +54,7 @@ MOVK.i18n.en = {
 
   'wk.count': 'projects',
   'wk.f.all': 'All', 'wk.f.web': 'Web', 'wk.f.app': 'App', 'wk.f.visual': 'Visual',
-  'wk.scope': 'Scope', 'wk.year': 'Year', 'wk.close': 'Close', 'wk.next': 'Next',
+  'wk.scope': 'Scope', 'wk.year': 'Year', 'wk.close': 'Close', 'wk.next': 'Next', 'wk.case': 'Read the case study (in Korean)',
 
   'ab.words': ['Plan', 'Look', 'Build', 'Launch', 'Care'],
   'ab.lead': 'MOVK STUDIO is the creative studio of MOV-K Inc. We make products, and the websites, films and apps that sell them.',

@@ -10,7 +10,9 @@ MOVK.i18n.ja = {
   'nav.menu': 'メニュー', 'nav.close': '閉じる',
   'marquee': ['ブランド企画', 'Webサイト', '製品ビジュアル', 'GIF・映像', 'Webアプリ', 'モバイルアプリ', '日本語・英語・韓国語'],
 
-  'hero.title': '製品ブランドの企画から<br>Webサイト、ビジュアル、<br>アプリの制作まで',
+  'hero.eyebrow': '時間も、リソースも足りなくても大丈夫です',
+  'hero.title': '気軽に始めて、<br>すばやく仕上げる',
+  'hero.sub': 'スマートフォンの写真とサービスの説明だけで十分です。<br>休まず営業してくれるWebサイトをおつくりします。',
   'hero.works': '件の制作実例',
   'hero.view': '詳しく見る',
   'hero.scroll': 'スクロール',
@@ -52,7 +54,7 @@ MOVK.i18n.ja = {
 
   'wk.count': '件の制作実例',
   'wk.f.all': 'All', 'wk.f.web': 'Web', 'wk.f.app': 'App', 'wk.f.visual': 'Visual',
-  'wk.scope': '担当範囲', 'wk.year': '制作年', 'wk.close': '閉じる', 'wk.next': '次へ',
+  'wk.scope': '担当範囲', 'wk.year': '制作年', 'wk.close': '閉じる', 'wk.next': '次へ', 'wk.case': 'ケーススタディを見る（韓国語）',
 
   'ab.words': ['Plan', 'Look', 'Build', 'Launch', 'Care'],
   'ab.lead': 'MOVK STUDIOは、MOV-K Inc.のクリエイティブスタジオです。製品をつくり、その製品を売るためのWebサイト、映像、アプリをつくっています。',

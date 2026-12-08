@@ -4,6 +4,7 @@
 //   tile: 목록에 보이는 세로형 썸네일(5:8). 영상이면 poster(첫 장면 이미지)도 함께 적는다
 //   gallery: 상세 화면에 순서대로 나오는 사진·영상
 //   t: 언어별 문구 (title 제목, kind 종류, scope 한 일 목록, desc 설명)
+//   case: 케이스 스터디 페이지 주소 (있으면 상세 화면에 '케이스 스터디 보기' 버튼이 생긴다)
 window.MOVK = window.MOVK || {};
 const W = 'assets/work/';
 MOVK.works = [
@@ -54,7 +55,7 @@ MOVK.works = [
     },
   },
   {
-    slug: 'jone-logics', tone: '#6B7378', cat: 'web', year: 2026,
+    slug: 'jone-logics', tone: '#6B7378', cat: 'web', year: 2026, case: 'case/jone-logics/index.html',
     tile: { type: 'video', src: W + 'jone-logics/tile.mp4', poster: W + 'jone-logics/tile.webp' },
     gallery: [
       { type: 'image', src: W + 'jone-logics/wide.webp' },
@@ -65,6 +66,21 @@ MOVK.works = [
       en: { title: 'JONE LOGICS', kind: 'Corporate website', scope: ['Site structure for two brands', '44 pages from one template set', 'Looping films and photos', 'Quote request flow'], desc: 'A site for corporate relocation and disposal services. Two brands share the first screen, and every menu item opens its own page. In progress.' },
       ko: { title: 'JONE LOGICS', kind: '기업 홈페이지', scope: ['두 브랜드 사이트 구조 설계', '틀 하나로 만든 44페이지', '반복 영상·사진', '견적 문의 흐름'], desc: '기업이사와 이전폐기 서비스를 소개하는 홈페이지입니다. 첫 화면에서 두 브랜드를 골라 보고, 메뉴마다 별도 페이지가 열립니다. 현재 제작 중입니다.' },
       ja: { title: 'JONE LOGICS', kind: 'コーポレートサイト', scope: ['2ブランドのサイト構成設計', '共通テンプレートで44ページ', 'ループ映像・写真', '見積もり依頼フロー'], desc: 'オフィス移転と廃棄サービスを紹介するサイトです。最初の画面で2つのブランドを選べ、メニューごとに個別ページが開きます。現在制作中です。' },
+    },
+  },
+  {
+    slug: 'ykwon', tone: '#0B0B0B', cat: 'web', year: 2026, case: 'case/ykwon/index.html',
+    tile: { type: 'image', src: W + 'ykwon/tile.webp' },
+    gallery: [
+      { type: 'image', src: W + 'ykwon/wide.webp' },
+      { type: 'image', src: W + 'ykwon/g1.webp' },
+      { type: 'image', src: W + 'ykwon/g2.webp' },
+      { type: 'image', src: W + 'ykwon/g3.webp' },
+    ],
+    t: {
+      en: { title: 'YKWON', kind: 'Website redesign', scope: ['Started from office and service photos only', 'Scanning concept and interaction', 'Y-Scan and Ysole service pages', 'Desktop and mobile mockups'], desc: 'Website redesign for YKWON, a sports biomechanics startup that uses 3D motion analysis to design training, rehab and custom insoles. With only photos of the office and the measuring process to work from, we built the site so visitors experience a scan on screen before they ever step into the lab. Currently at the visual mockup stage.' },
+      ko: { title: 'YKWON', kind: '웹사이트 리뉴얼', scope: ['사무실·서비스 사진만으로 시작', '스캐닝 콘셉트·인터랙션', 'Y-Scan·Ysole 서비스 소개', 'PC·모바일 시안'], desc: '3D 동작 분석으로 트레이닝, 재활, 맞춤 인솔을 설계하는 운동역학 스타트업 와이권의 웹사이트 리뉴얼입니다. 사무실과 측정 과정 사진만 받아, 고객이 측정실에 들어서기 전에 화면에서 먼저 스캔을 경험하도록 만들었습니다. 현재 비주얼 시안 단계입니다.' },
+      ja: { title: 'YKWON', kind: 'Webサイトリニューアル', scope: ['オフィスとサービスの写真だけでスタート', 'スキャンをテーマにしたコンセプト・インタラクション', 'Y-Scan・Ysoleのサービス紹介', 'PC・モバイルのデザイン案'], desc: '3D動作解析でトレーニング、リハビリ、オーダーメイドインソールを設計するスポーツバイオメカニクスのスタートアップ、YKWONのWebサイトリニューアルです。オフィスと測定の様子の写真だけをもとに、測定室を訪れる前に画面上でスキャンを体験できるサイトにしました。現在はデザイン案の段階です。' },
     },
   },
   {

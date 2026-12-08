@@ -38,6 +38,9 @@
     document.getElementById('detail-desc').textContent = t.desc;
     document.getElementById('detail-scope').innerHTML = t.scope.map(function (s) { return '<li>' + s + '</li>'; }).join('');
     document.getElementById('detail-year').textContent = w.year;
+    var cs = document.getElementById('detail-case');
+    cs.hidden = !w.case;
+    if (w.case) cs.href = w.case;
     document.getElementById('detail-next-name').textContent = next.t[M.lang].title;
     document.getElementById('detail-next').onclick = function () { location.hash = next.slug; };
     var media = document.getElementById('detail-media');
