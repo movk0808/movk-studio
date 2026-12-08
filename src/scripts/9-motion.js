@@ -121,7 +121,7 @@
       gsap.fromTo(img, { scale: 1.4 }, { scale: film ? 1 : 1.06, duration: 2.4, ease: OUT });
       if (!film) gsap.to(img, { scale: 1.13, duration: 9, ease: 'none', delay: 2.4 });
       lines('.hero-title', true, 0.25);
-      gsap.from('.hero-eyebrow, .hero-sub, .hero-meta > *, .hero-nav > *', { y: 24, opacity: 0, duration: 0.9, ease: OUT, stagger: 0.08, delay: 0.9, clearProps: 'all' });
+      gsap.from('.hero-eyebrow, .hero-sub, .hero-btn, .hero-meta > *, .hero-nav > *', { y: 24, opacity: 0, duration: 0.9, ease: OUT, stagger: 0.08, delay: 0.9, clearProps: 'all' });
       progress();
     }
     if (page === 'work') {

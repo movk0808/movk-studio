@@ -11,7 +11,7 @@ MOVK.i18n.en = {
 
   'hero.eyebrow': 'Short on time? Short on resources? That’s fine.',
   'hero.title': 'Start light.<br>Finish fast.',
-  'hero.sub': 'All you need are phone photos and a few lines about what you do. We’ll turn them into a website that sells for you around the clock.',
+  'hero.sub': 'Send us the photos and videos you already have on your phone. We’ll remake your photos, videos and website so they share one look.',
   'hero.works': 'projects',
   'hero.view': 'View project',
   'hero.scroll': 'Scroll',
@@ -48,7 +48,7 @@ MOVK.i18n.en = {
   'pr.3.t': 'Build', 'pr.3.d': 'We write the code, connect the features and test on phone, tablet and desktop.',
   'pr.4.t': 'Launch and care', 'pr.4.d': 'We hand over the files, put the accounts in your name and give you a plain-language guide. We keep helping with updates after launch.',
 
-  'cta.title': 'Tell us about<br>your product',
+  'cta.title': 'Tell us about<br>your business',
   'cta.btn': 'Start a project',
 
   'wk.count': 'projects',
@@ -68,14 +68,14 @@ MOVK.i18n.en = {
   'ab.co.title': 'A studio that<br>ships its own products',
   'ab.co.body': 'MOV-K Inc. designs and sells its own products. We only recommend approaches that have helped us sell them, from page structure and motion assets to copy in three languages.',
 
-  'ct.title': 'What are you<br>making?',
+  'ct.title': 'What would you<br>like to change?',
   'ct.lead': 'Fill in what you can. The form turns it into a short brief you can send us by email.',
-  'f.name': 'Your name or brand', 'f.contact': 'Email', 'f.link': 'Product or site link (optional)',
+  'f.name': 'Your name or brand', 'f.contact': 'Email', 'f.link': 'Link to your current website or product page (optional)',
   'f.type': 'What do you need?',
   'f.types': ['Brand website', 'Visual production', 'Web app or mobile app', 'Brand planning and marketing', 'Not sure yet'],
   'f.langs': 'Languages', 'f.when': 'Timeline',
   'f.whens': ['Within a month', 'In 2 to 3 months', 'Later this year', 'Flexible'],
-  'f.msg': 'About the project', 'f.msg.ph': 'What the product is, who buys it, and what you have so far',
+  'f.msg': 'About the project', 'f.msg.ph': 'What you do, who your customers are, and what photos or video you already have',
   'f.submit': 'Create my brief', 'f.need': 'Please enter your name and email',
   'brief.title': 'Your brief is ready',
   'brief.note': 'This form does not send anything yet. Copy the brief and email it to us.',

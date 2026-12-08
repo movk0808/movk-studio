@@ -16,6 +16,7 @@
 .hero-sub { font-size: var(--t-3); line-height: 1.6; max-width: 34em; opacity: .85; }
 @media (max-width: 760px) { .hero-sub { padding-right: 60px; } .hero-sub br { display: none; } }   /* 휴대폰: 자연스럽게 줄바꿈하고, 오른쪽 아래 넘김 버튼과 겹치지 않게 */
 html:not(:lang(en)) .hero-title { font-weight: 600; line-height: 1.24; letter-spacing: -.03em; }
+.hero-btn { justify-self: start; min-height: 48px; padding: 0 22px; }   /* 첫 화면의 문의 버튼 (아래쪽 문의 버튼보다 조금 작게) */
 .hero-meta { display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; }
 @media (max-width: 760px) { .hero-meta { padding-right: 60px; } .hero-cap { flex-wrap: wrap; gap: 2px 10px; } .hero-cap > * { white-space: nowrap; } .hero-cap .arrow { display: none; } }   /* 오른쪽 아래 넘김 버튼과 겹치지 않게 */
 .count { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: var(--accent); color: #fff; border-radius: 999px; font-size: var(--t-2); font-weight: 500; line-height: 1; white-space: nowrap; transition: background-color .16s var(--ease); }
