@@ -8,7 +8,6 @@ MOVK.i18n.ja = {
 
   'nav.work': '制作実例', 'nav.about': 'スタジオ', 'nav.contact': 'お問い合わせ',
   'nav.menu': 'メニュー', 'nav.close': '閉じる',
-  'marquee': ['ブランド企画', 'Webサイト', '製品ビジュアル', 'GIF・映像', 'Webアプリ', 'モバイルアプリ', '日本語・英語・韓国語'],
 
   'hero.eyebrow': '時間も、リソースも足りなくても大丈夫です',
   'hero.title': '気軽に始めて、<br>すばやく仕上げる',

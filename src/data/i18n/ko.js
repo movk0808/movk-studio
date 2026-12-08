@@ -8,7 +8,6 @@ MOVK.i18n.ko = {
 
   'nav.work': '작업', 'nav.about': '소개', 'nav.contact': '문의',
   'nav.menu': '메뉴', 'nav.close': '닫기',
-  'marquee': ['브랜드 기획', '홈페이지', '제품 비주얼', 'GIF·영상', '웹앱', '모바일 앱', '한국어, 영어, 일본어'],
 
   'hero.eyebrow': '시간도, 자원도 부족해도 괜찮습니다',
   'hero.title': '가볍게 시작하고,<br>빠르게 끝내세요',

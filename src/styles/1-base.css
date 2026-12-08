@@ -78,11 +78,6 @@ html:not(:lang(en)) .display-s { line-height: 1.28; font-weight: 600; }
 .logo { display: flex; align-items: center; gap: clamp(8px, .8vw, 14px); min-height: 48px; }
 .logo-mark { height: clamp(18px, 1.5vw, 28px); width: auto; fill: currentColor; }
 .logo-word { font-size: var(--t-4); font-weight: 500; font-stretch: 112%; letter-spacing: -.01em; line-height: 1; }
-.top-line { flex: 1 1 0; min-width: 0; max-width: 34vw; overflow: hidden; font-size: var(--t-2); font-weight: 500; white-space: nowrap; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
-.top-line-track { display: inline-flex; animation: line 48s linear infinite; }
-.top-line-track span::after { content: "+"; margin: 0 1.2em; opacity: .6; }
-.top-line-track span:nth-child(even)::after { content: "x"; }
-@keyframes line { to { transform: translateX(-50%); } }
 /* 오른쪽: 바로 가기 메뉴(넓은 화면) · 언어 · 메뉴 버튼. 누르는 곳은 모두 높이 48px 이상 */
 .top-right { display: flex; align-items: center; gap: clamp(8px, 1.2vw, 24px); }
 .top-nav { display: flex; }
@@ -97,7 +92,6 @@ html:not(:lang(en)) .display-s { line-height: 1.28; font-weight: 600; }
 .menu-btn i { display: block; width: 20px; height: 1.5px; background: currentColor; transition: transform .32s var(--ease); }
 .menu-btn[aria-expanded="true"] i:first-of-type { transform: translateY(4.25px) rotate(45deg); }
 .menu-btn[aria-expanded="true"] i:last-of-type { transform: translateY(-4.25px) rotate(-45deg); }
-@media (max-width: 1180px) { .top-line { display: none; } }
 @media (max-width: 860px) { .top-nav { display: none; } }
 @media (max-width: 420px) { .lang button { min-width: 38px; } .top { gap: 8px; } }
 

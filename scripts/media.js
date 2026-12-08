@@ -36,7 +36,8 @@ let n = 0;
 // 캠페인 룩의 배경지: 가운데가 밝고 가장자리가 어두운 청회색. 배경이 투명한 그림을 올릴 때 쓴다.
 const backdrop = (w, h) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><defs><radialGradient id="g" cx="50%" cy="46%" r="75%"><stop offset="0" stop-color="#B7C8CE"/><stop offset=".55" stop-color="#7F949C"/><stop offset="1" stop-color="#3F5159"/></radialGradient></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>`);
 
-// 사진 한 장: 크기 맞춤 → 공통 톤 → WebP. opt.raw 는 이미 룩에 맞는 스튜디오 컷(보정 없이 크기만), opt.on 은 투명 그림을 배경지 위에 올림
+// 사진 한 장: 크기 맞춤 → 공통 톤 → WebP. opt.raw 는 이미 룩에 맞는 스튜디오 컷(보정 없이 크기만), opt.on 은 투명 그림을 배경지 위에 올림,
+// opt.contain 은 세로 사진을 가로 칸에 자르지 않고 통째로 넣는다(true 는 가운데, 'west' 는 왼쪽. 빈 곳은 같은 사진을 흐리고 어둡게 깔아 채운다. 사진 자체는 손대지 않는다)
 async function still(src, dst, w, h, opt = {}) {
   if (ONLY && !dst.includes(ONLY)) return;
   const out = ensure(path.join(OUT, dst));
@@ -44,6 +45,10 @@ async function still(src, dst, w, h, opt = {}) {
   if (opt.on) {
     const art = await sharp(src).resize({ width: Math.round(w * opt.on), height: Math.round(h * opt.on), fit: 'inside' }).toBuffer();
     img = sharp(backdrop(w, h)).composite([{ input: art }]);
+  } else if (opt.contain) {
+    const fill = await sharp(src).resize(w, h, { fit: 'cover' }).blur(36).modulate({ brightness: 0.72 }).toBuffer();
+    const art = await sharp(src).resize({ width: w, height: h, fit: 'inside' }).toBuffer();
+    img = sharp(fill).composite([{ input: art, gravity: opt.contain === true ? 'centre' : opt.contain }]);   // 'west' 면 왼쪽에 붙인다(선이 가운데 있을 때 받은 사진이 통째로 보인다)
   } else img = h ? img.resize(w, h, { fit: 'cover', position: opt.position || 'centre' }) : img.resize({ width: w, withoutEnlargement: true });
   if (!opt.raw) {
     const { data, info } = await img.flatten({ background: '#ffffff' }).raw().toBuffer({ resolveWithObject: true });
@@ -149,14 +154,15 @@ const cropTile = 'crop=ih*5/8:ih,scale=640:1024';
   await still(on('side'), 'work/oxybag/g5.webp', 1600, 0, { raw: true });
 
   // 메인 '받은 사진 → 다시 만든 컷' 비교 (compare/<이름>-b.webp = 받은 그대로, -a.webp = 다시 만든 컷). 둘 다 보정하지 않고 크기만 맞춘다
-  const pair = async (id, before, after, w, h, pos) => {
-    await still(before, `compare/${id}-b.webp`, w, h, { raw: true, position: pos || 'centre', q: 78 });
+  const pair = async (id, before, after, w, h, bopt = {}) => {
+    await still(before, `compare/${id}-b.webp`, w, h, { raw: true, position: 'centre', q: 78, ...bopt });
     await still(after, `compare/${id}-a.webp`, w, h, { raw: true, q: 82 });
   };
   const braw = name => path.join(BEANIE, '00_레퍼런스', '아이언비니', '패키지_20261202', name);
   const bnew = name => path.join(BEANIE, '02_이미지', '아이언비니', '와디즈새소식', '20261202-아이언비니-새소식-' + name + '-3x4.jpg');
   await pair('oxybag-hero', o('화질개선-썸네일.png'), on('hero'), 1920, 1080);
-  await pair('oxybag-flat', o('웹-3333.png'), on('flat'), 1920, 1080);
+  // KLOZET: 휴대폰으로 찍은 정면 사진(세로) → 거리 캠페인 컷(가로). 세로 사진은 자르지 않고 통째로 넣는다
+  await pair('klozet-city', path.join(BEANIE, '02_이미지', 'KLOZET', '제품기준', '닫힘-정면-넓은면.jpg'), k('6_장면_P3_패션여행객/20261125-KLOZET-P3-S25-E-16x9.jpg'), 1920, 1080, { contain: 'west' });
   await pair('partee-box', braw('04_닫힘_정면.jpg'), bnew('01-손선물'), 1080, 1440);
   await pair('partee-open', braw('03_열림_민트.jpg'), bnew('02-열림민트'), 1080, 1440);
 

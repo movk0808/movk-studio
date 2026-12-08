@@ -52,7 +52,7 @@ Node 18 이상이 필요합니다. `npm install`은 필요 없습니다.
 | 메인 구역 순서 바꾸기 | `src/templates/pages/home.html` 의 `<section>` 덩어리를 통째로 옮깁니다 (지금: 첫 화면 → 사진 비교 → 주요 작업 → 소개 → 하는 일 → 진행 방식) |
 | 케이스 스터디 추가 | `src/case/<이름>/index.html` 을 넣고 `src/data/works.js` 의 그 작업에 `case: 'case/<이름>/index.html'` 을 적습니다. 상세 화면에 '케이스 스터디 보기' 버튼이 생기고 사이트맵에도 들어갑니다 |
 | 검색 제목·설명 바꾸기 | 네 페이지는 `scripts/build.js` 맨 위의 `SEO`, 케이스 스터디는 그 파일 `<head>` 의 `description` |
-| 메인 사진 비교(Before/After) 바꾸기 | `src/data/site.js` 의 `compare` (4칸: 1·4번 가로 16:9, 2·3번 세로 3:4). 사진은 `src/assets/compare/<id>-b.webp`(받은 그대로), `<id>-a.webp`(다시 만든 컷). 변환은 `scripts/media.js` 의 `pair(...)` 줄 |
+| 메인 사진 비교(Before/After) 바꾸기 | `src/data/site.js` 의 `compare` (4칸: 1·4번 가로 16:9, 2·3번 세로 3:4). 사진은 `src/assets/compare/<id>-b.webp`(받은 그대로), `<id>-a.webp`(다시 만든 컷). 변환은 `scripts/media.js` 의 `pair(...)` 줄. 세로 사진을 가로 칸에 넣을 때는 끝에 `{ contain: 'west' }`(왼쪽에 붙임) 나 `{ contain: true }`(가운데)를 붙이면 자르지 않고 통째로 들어갑니다(빈 곳은 같은 사진을 흐리게 깔아 채움) |
 | 색 바꾸기 | `src/styles/1-base.css` 맨 위 `:root` 의 값 |
 | 글자 크기 바꾸기 | `src/styles/1-base.css` 맨 위 `:root` 의 `--t-1` ~ `--t-10` (모든 글자가 이 열 단계 중 하나를 씁니다) |
 | 메뉴 항목 바꾸기 | `src/templates/partials/header.html`(상단 바로 가기 + 전체 화면 메뉴) 과 `footer.html` |
@@ -73,7 +73,7 @@ npm run media
 - 일부만 다시 만들 때는 `ONLY=oxybag/ node scripts/media.js` 처럼 저장 경로에 들어갈 글자를 넘깁니다. 미리보기 서버가 켜져 있을 때는 `build.js`를 따로 돌리지 않습니다(서버가 알아서 다시 빌드).
 - OXYBAG(골프 클럽 보호 커버) 사례의 원본은 상위 폴더의 `references/mov-k-com/`(mov-k.com에서 받아 둔 사진·GIF)입니다. GIF는 가벼운 영상(mp4)으로 바꿔 씁니다. 사진 4장(대표 컷, 장갑 컷, 펼친 컷, 옆모습)은 원본을 참조로 캠페인 룩에 맞춰 다시 만든 컷이고 원본은 상위 폴더 `outputs/images/20261202-oxybag-*-campaignlook.png`에 있습니다.
 - **기존 사진을 다시 만들 때는 제품이 달라지면 안 됩니다.** 원본 사진을 참조 이미지로 넣고, 모양·부품·로고·글자를 프롬프트에 적어 잠근 뒤, 결과를 원본과 확대해서 대조합니다. 작은 글자(예: OXYBAG 아래 `オキシバッグ`, `SEOUL`)는 생성 모델이 자주 틀리므로 틀리면 원본대로 바로잡은 뒤에만 씁니다.
-- 메인의 사진 비교(Before/After)에 쓰는 사진은 `src/assets/compare/`에 있습니다. Before는 받은 사진을 **보정 없이** 크기만 맞춘 것이고(톤을 손대면 비교가 거짓이 됩니다), After는 다시 만든 컷입니다. 아이언비니 원본은 `Desktop/영상에이전트/00_레퍼런스/아이언비니/패키지_20261202/`(휴대폰 사진), 다시 만든 컷은 `…/02_이미지/아이언비니/와디즈새소식/`.
+- 메인의 사진 비교(Before/After)에 쓰는 사진은 `src/assets/compare/`에 있습니다. Before는 받은 사진을 **보정 없이** 크기만 맞춘 것이고(톤을 손대면 비교가 거짓이 됩니다), After는 다시 만든 컷입니다. 아이언비니 원본은 `Desktop/영상에이전트/00_레퍼런스/아이언비니/패키지_20261202/`(휴대폰 사진), 다시 만든 컷은 `…/02_이미지/아이언비니/와디즈새소식/`. KLOZET 칸(2026-12-08, OXYBAG 눕힌 컷 자리에 넣음)의 원본은 `…/02_이미지/KLOZET/제품기준/닫힘-정면-넓은면.jpg`(휴대폰 사진), 다시 만든 컷은 `KLOZET_사진GIF_모음_20261130/…/6_장면_P3_패션여행객/…P3-S25-E-16x9.jpg`.
 - 스튜디오 키 비주얼(붉은 도형 조형물, 촬영장 전경, 인물 컷)과 메인 영상(Kling 2.5, 5초)은 Magnific에서 생성했습니다. 원본은 상위 폴더의 `outputs/images/20261130-*-campaignlook*.png`, `outputs/videos/20261130-movk-studio-hero-campaignlook.mp4`, 프롬프트 기록은 `outputs/log.md`. 원본 폴더를 환경변수 `GEN_DIR`로 넘기면(파일 이름 `hero.mp4`, `hero.png`, `k-detail.png`, `bts.png`, `person.png`) 스튜디오 비주얼도 다시 만듭니다.
 
 ## 케이스 스터디

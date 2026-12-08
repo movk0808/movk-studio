@@ -25,9 +25,6 @@
       el.selectedIndex = keep < 0 ? 0 : keep;
     });
     document.querySelectorAll('[data-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.lang === M.lang)); });
-    var line = M.t('marquee').map(function (s) { return '<span>' + s + '</span>'; }).join('');
-    var track = document.getElementById('marquee');
-    if (track) track.innerHTML = line + line;
     document.dispatchEvent(new CustomEvent('movk:lang'));
   }
   document.querySelectorAll('[data-lang]').forEach(function (b) {

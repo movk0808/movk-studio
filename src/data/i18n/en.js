@@ -8,7 +8,6 @@ MOVK.i18n.en = {
 
   'nav.work': 'Work', 'nav.about': 'About', 'nav.contact': 'Contact',
   'nav.menu': 'Menu', 'nav.close': 'Close',
-  'marquee': ['Brand planning', 'Websites', 'Product visuals', 'GIF and film', 'Web apps', 'Mobile apps', 'English, Korean, Japanese'],
 
   'hero.eyebrow': 'Short on time? Short on resources? That’s fine.',
   'hero.title': 'Start light.<br>Finish fast.',
